@@ -29,22 +29,26 @@ export default function MainLayout() {
     const [unpaidCount, setUnpaidCount] = useState(0);
 
     const fetchBellData = async () => {
-        setUnpaidCount(getAllPendingUnpaidExpenses().length);
         if (!isAuthenticated) {
             setReminders([]);
+            setUnpaidCount(0);
             return;
         }
         try {
-            const { data } = await api.get("/reminders/my");
-            setReminders((data.data || []).filter((r: Reminder) => !r.completed));
-        } catch {
-            // Silent when offline
+            const [reminderResponse, unpaidExpenses] = await Promise.all([
+                api.get("/reminders/my"),
+                getAllPendingUnpaidExpenses()
+            ]);
+            setReminders((reminderResponse.data.data || []).filter((r: Reminder) => !r.completed));
+            setUnpaidCount(unpaidExpenses.length);
+        } catch (err) {
+            console.error("Could not refresh household alerts", err);
         }
     };
 
     useEffect(() => {
         void fetchBellData();
-        const listener = () => setUnpaidCount(getAllPendingUnpaidExpenses().length);
+        const listener = () => void fetchBellData();
         window.addEventListener("roomsync:expenses-updated", listener);
         return () => window.removeEventListener("roomsync:expenses-updated", listener);
     }, [isAuthenticated, location.pathname]);
@@ -65,7 +69,7 @@ export default function MainLayout() {
 
             <header className="sticky top-0 z-40 border-b border-[#262622] bg-[#111110]/95 backdrop-blur-md">
                 <div className="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
-                    <Link to="/" className="font-semibold text-base tracking-tight text-[#f2f0ec] shrink-0">
+                    <Link to="/" className="font-semibold text-base tracking-tight text-[#f7f5f0] shrink-0">
                         Room<span className="text-[#c96f4a]">Sync</span>
                     </Link>
 
@@ -78,8 +82,8 @@ export default function MainLayout() {
                                     to={to}
                                     className={`px-3 py-1.5 rounded-lg text-[13px] font-medium transition-colors ${
                                         active
-                                            ? "text-[#f2f0ec] bg-[#21211e]"
-                                            : "text-[#9e9990] hover:text-[#f2f0ec]"
+                                            ? "text-[#f7f5f0] bg-[#21211e]"
+                                            : "text-[#c8c2b7] hover:text-[#f7f5f0]"
                                     }`}
                                 >
                                     {label}
@@ -93,12 +97,12 @@ export default function MainLayout() {
                         <div className="relative">
                             <button
                                 onClick={() => setBellOpen((o) => !o)}
-                                className="relative p-2 rounded-lg border border-[#2c2c28] text-[#9e9990] hover:text-[#f2f0ec] hover:border-[#42413b] transition"
+                                className="relative p-2 rounded-lg border border-[#33322c] text-[#c8c2b7] hover:text-[#f7f5f0] hover:border-[#42413b] transition"
                                 title="Reminders"
                             >
                                 <Bell className="w-4 h-4" />
                                 {totalAlerts > 0 && (
-                                    <span className="absolute -top-1 -right-1 min-w-[16px] h-[16px] px-1 rounded-full bg-[#c96f4a] text-[10px] font-semibold text-[#111110] flex items-center justify-center">
+                                    <span className="absolute -top-1 -right-1 min-w-[16px] h-[16px] px-1 rounded-full bg-[#c96f4a] text-xs font-semibold text-[#111110] flex items-center justify-center">
                                         {totalAlerts > 9 ? "9+" : totalAlerts}
                                     </span>
                                 )}
@@ -113,11 +117,11 @@ export default function MainLayout() {
                                             animate={{ opacity: 1, y: 0 }}
                                             exit={{ opacity: 0, y: 4 }}
                                             transition={{ duration: 0.14 }}
-                                            className="absolute right-0 mt-2 w-72 sm:w-80 z-40 bg-[#181817] rounded-xl border border-[#2c2c28] overflow-hidden"
+                                            className="absolute right-0 mt-2 w-72 sm:w-80 z-40 bg-[#1a1a18] rounded-xl border border-[#33322c] overflow-hidden"
                                         >
-                                            <div className="px-3.5 py-2.5 border-b border-[#2c2c28] flex items-center justify-between">
-                                                <span className="font-medium text-xs text-[#f2f0ec]">Reminders</span>
-                                                <span className="text-[11px] text-[#9e9990]">{totalAlerts} active</span>
+                                            <div className="px-3.5 py-2.5 border-b border-[#33322c] flex items-center justify-between">
+                                                <span className="font-medium text-xs text-[#f7f5f0]">Reminders</span>
+                                                <span className="text-xs text-[#c8c2b7]">{totalAlerts} active</span>
                                             </div>
                                             <div className="max-h-72 overflow-y-auto divide-y divide-[#252521]">
                                                 {unpaidCount > 0 && (
@@ -128,15 +132,15 @@ export default function MainLayout() {
                                                     >
                                                         <Wallet className="w-4 h-4 text-[#c96f4a] shrink-0 mt-0.5" />
                                                         <div>
-                                                            <p className="text-xs font-medium text-[#f2f0ec]">
+                                                            <p className="text-xs font-semibold text-[#f7f5f0]">
                                                                 {unpaidCount} pending expense{unpaidCount > 1 ? "s" : ""}
                                                             </p>
-                                                            <p className="text-[11px] text-[#9e9990]">Review in Expenses</p>
+                                                            <p className="text-xs text-[#c8c2b7]">Review in Expenses</p>
                                                         </div>
                                                     </Link>
                                                 )}
                                                 {reminders.length === 0 && unpaidCount === 0 ? (
-                                                    <div className="p-5 text-center text-[#9e9990] text-xs">
+                                                    <div className="p-5 text-center text-[#c8c2b7] text-xs">
                                                         <CheckCircle2 className="w-6 h-6 text-[#8ac29d] mx-auto mb-1.5" />
                                                         All caught up
                                                     </div>
@@ -156,10 +160,10 @@ export default function MainLayout() {
                                                                     <Clock className="w-4 h-4 text-[#c96f4a] shrink-0 mt-0.5" />
                                                                 )}
                                                                 <div className="min-w-0">
-                                                                    <p className="text-xs font-medium text-[#f2f0ec] truncate">
+                                                                    <p className="text-xs font-semibold text-[#f7f5f0] truncate">
                                                                         {rem.title}
                                                                     </p>
-                                                                    <p className="text-[11px] text-[#9e9990]">{due.label}</p>
+                                                                    <p className="text-xs text-[#c8c2b7]">{due.label}</p>
                                                                 </div>
                                                             </Link>
                                                         );
@@ -176,13 +180,13 @@ export default function MainLayout() {
                             <div className="hidden sm:flex items-center gap-2">
                                 <Link
                                     to="/profile/create"
-                                    className="flex items-center gap-2 pl-1.5 pr-2.5 py-1 rounded-lg border border-[#2c2c28] hover:border-[#42413b] transition"
+                                    className="flex items-center gap-2 pl-1.5 pr-2.5 py-1 rounded-lg border border-[#33322c] hover:border-[#42413b] transition"
                                     title="My Roommate Profile"
                                 >
-                                    <div className="w-6 h-6 rounded-md bg-[#c96f4a] flex items-center justify-center text-[10px] font-bold text-[#111110]">
+                                    <div className="w-6 h-6 rounded-md bg-[#c96f4a] flex items-center justify-center text-xs font-bold text-[#111110]">
                                         {getInitials(user.name)}
                                     </div>
-                                    <span className="text-xs font-medium text-[#f2f0ec] max-w-[90px] truncate">
+                                    <span className="text-xs font-semibold text-[#f7f5f0] max-w-[90px] truncate">
                                         {user.name.split(" ")[0]}
                                     </span>
                                 </Link>
@@ -191,7 +195,7 @@ export default function MainLayout() {
                                         logout();
                                         navigate("/");
                                     }}
-                                    className="p-2 rounded-lg border border-[#2c2c28] text-[#9e9990] hover:text-[#e08b8b] hover:border-[#c05a5a]/40 transition"
+                                    className="p-2 rounded-lg border border-[#33322c] text-[#c8c2b7] hover:text-[#e08b8b] hover:border-[#c05a5a]/40 transition"
                                     title="Sign out"
                                 >
                                     <LogOut className="w-3.5 h-3.5" />
@@ -201,7 +205,7 @@ export default function MainLayout() {
                             <div className="hidden sm:flex items-center gap-2">
                                 <Link
                                     to="/login"
-                                    className="px-3 py-1.5 rounded-lg text-xs font-medium text-[#9e9990] hover:text-[#f2f0ec] transition"
+                                    className="px-3 py-1.5 rounded-lg text-xs font-semibold text-[#c8c2b7] hover:text-[#f7f5f0] transition"
                                 >
                                     Sign in
                                 </Link>
@@ -216,7 +220,7 @@ export default function MainLayout() {
 
                         <button
                             onClick={() => setMobileOpen((o) => !o)}
-                            className="md:hidden p-2 rounded-lg border border-[#2c2c28] text-[#f2f0ec]"
+                            className="md:hidden p-2 rounded-lg border border-[#33322c] text-[#f7f5f0]"
                         >
                             {mobileOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
                         </button>
@@ -237,7 +241,7 @@ export default function MainLayout() {
                                         key={to}
                                         to={to}
                                         onClick={() => setMobileOpen(false)}
-                                        className="block px-3 py-2 rounded-lg text-sm text-[#f2f0ec] hover:bg-[#20201e]"
+                                        className="block px-3 py-2 rounded-lg text-sm text-[#f7f5f0] hover:bg-[#20201e]"
                                     >
                                         {label}
                                     </Link>
@@ -293,12 +297,12 @@ export default function MainLayout() {
             </main>
 
             <footer className="border-t border-[#242421] mt-16">
-                <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#8a857c]">
+                <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#b3ada2]">
                     <span>RoomSync</span>
                     <div className="flex items-center gap-5">
-                        <Link to="/rooms" className="hover:text-[#f2f0ec] transition">Rooms</Link>
-                        <Link to="/roommates" className="hover:text-[#f2f0ec] transition">Roommates</Link>
-                        <Link to="/household" className="hover:text-[#f2f0ec] transition">Household</Link>
+                        <Link to="/rooms" className="hover:text-[#f7f5f0] transition">Rooms</Link>
+                        <Link to="/roommates" className="hover:text-[#f7f5f0] transition">Roommates</Link>
+                        <Link to="/household" className="hover:text-[#f7f5f0] transition">Household</Link>
                     </div>
                 </div>
             </footer>

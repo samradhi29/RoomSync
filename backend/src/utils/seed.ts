@@ -9,6 +9,7 @@ import Household from "../models/household.js";
 import ShoppingItem from "../models/shoppingItem.js";
 import Reminder from "../models/reminder.js";
 import RoommateRequest from "../models/roommateRequest.js";
+import Expense from "../models/expense.js";
 
 const seed = async () => {
     await connectDatabase();
@@ -21,7 +22,8 @@ const seed = async () => {
         Household.deleteMany({}),
         ShoppingItem.deleteMany({}),
         Reminder.deleteMany({}),
-        RoommateRequest.deleteMany({})
+        RoommateRequest.deleteMany({}),
+        Expense.deleteMany({})
     ]);
 
     const hashedPassword = await bcrypt.hash("RoomSync@123", 12);
@@ -340,6 +342,35 @@ const seed = async () => {
             estimatedCost: 160,
             actualCost: 160,
             splitStatus: "split-now"
+        }
+    ]);
+
+    await Expense.insertMany([
+        {
+            household: household._id,
+            title: "ACT Fibernet WiFi (Monthly)",
+            category: "utilities",
+            totalAmount: 1500,
+            paidBy: aarav._id,
+            splitMode: "equal",
+            status: "split",
+            shares: [
+                { user: aarav._id, amount: 500, settled: true },
+                { user: meera._id, amount: 500, settled: false },
+                { user: kabir._id, amount: 500, settled: false }
+            ],
+            dueDate: new Date(Date.now() + 1000 * 60 * 60 * 48),
+            notes: "Bill due on the 1st of the month"
+        },
+        {
+            household: household._id,
+            title: "Almond Milk & Oats",
+            category: "groceries",
+            totalAmount: 680,
+            paidBy: aarav._id,
+            splitMode: "equal",
+            status: "pending-split",
+            notes: "Saved via Split Later from Shared Shopping List"
         }
     ]);
 

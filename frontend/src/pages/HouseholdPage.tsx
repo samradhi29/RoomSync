@@ -11,12 +11,11 @@ import {
     Trash2,
     Clock,
     Loader2,
-    Sparkles,
     ArrowRight
 } from "lucide-react";
 import { api, getErrorMessage } from "../services/api";
 import {
-    computeBalances,
+    getHouseholdBalances,
     getHouseholdExpenses
 } from "../services/expenseLocalService";
 import { useAuth } from "../context/AuthContext";
@@ -73,20 +72,20 @@ export default function HouseholdPage() {
 
     const loadDetails = async (household: Household) => {
         try {
-            const [shopRes, remRes, exps] = await Promise.all([
+            const [shopRes, remRes, exps, balances] = await Promise.all([
                 api.get(`/households/${household._id}/shopping`),
                 api.get(`/households/${household._id}/reminders`),
-                getHouseholdExpenses(household._id, household.members)
+                getHouseholdExpenses(household._id, household.members),
+                getHouseholdBalances(household._id)
             ]);
             setShopping(shopRes.data.data || []);
             setReminders(remRes.data.data || []);
             setPendingSplits(exps.filter((e) => e.status === "pending-split").length);
-            const balances = computeBalances(exps, household.members);
             const myId = user?.id || user?._id;
             const me = balances.find((b) => b.userId === myId);
             setNetBalance(me?.netBalance || 0);
-        } catch {
-            // Keep UI smooth
+        } catch (err) {
+            toast(getErrorMessage(err, "Could not load household expenses"), "error");
         }
     };
 
@@ -163,10 +162,10 @@ export default function HouseholdPage() {
     if (!isAuthenticated) {
         return (
             <PageTransition className="max-w-lg mx-auto px-4 py-20 text-center">
-                <div className="glass-strong rounded-xl p-10 border border-[#2c2c28]">
+                <div className="glass-strong rounded-xl p-10 border border-[#33322c]">
                     <Home className="w-10 h-10 text-[#c96f4a] mx-auto mb-3" />
-                    <h2 className="text-2xl font-bold text-[#f2f0ec]">Your Household Hub</h2>
-                    <p className="text-sm text-[#9e9990] mt-2">
+                    <h2 className="text-2xl font-bold text-[#f7f5f0]">Your Household Hub</h2>
+                    <p className="text-sm text-[#c8c2b7] mt-2">
                         Sign in to manage your shared shopping list, Splitwise expenses, settlements & reminders.
                     </p>
                     <Link to="/login" className="btn-primary inline-flex mt-6 px-6 py-3 rounded-xl text-sm">
@@ -193,16 +192,9 @@ export default function HouseholdPage() {
         <PageTransition className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
                 <div>
-                    <div className="inline-flex items-center gap-1.5 text-xs font-medium text-[#c96f4a] mb-2">
-                        <Sparkles className="w-3.5 h-3.5" />
-                        Shared Living Workspace
-                    </div>
-                    <h1 className="text-2xl font-semibold text-[#f2f0ec]">
-                        {active ? active.name : "Household Hub"}
+                    <h1 className="text-2xl font-bold text-[#f7f5f0]">
+                        {active ? active.name : "Household"}
                     </h1>
-                    <p className="text-[#9e9990] mt-1 text-sm">
-                        {active?.description || "Organize shopping, expenses, settlements & reminders with your flatmates."}
-                    </p>
                 </div>
                 <div className="flex items-center gap-2 flex-wrap">
                     {households.length > 1 && (
@@ -228,10 +220,10 @@ export default function HouseholdPage() {
             </div>
 
             {!active ? (
-                <div className="glass-strong rounded-xl p-12 text-center border border-[#2c2c28]">
+                <div className="glass-strong rounded-xl p-12 text-center border border-[#33322c]">
                     <Users className="w-12 h-12 text-[#c96f4a] mx-auto mb-3" />
-                    <h2 className="text-xl font-bold text-[#f2f0ec]">No household group yet</h2>
-                    <p className="text-sm text-[#9e9990] mt-2 max-w-md mx-auto">
+                    <h2 className="text-xl font-bold text-[#f7f5f0]">No household group yet</h2>
+                    <p className="text-sm text-[#c8c2b7] mt-2 max-w-md mx-auto">
                         Accept a roommate request to create a group automatically, or start one right now for your current flat!
                     </p>
                     <div className="flex justify-center gap-3 mt-6 flex-wrap">
@@ -249,27 +241,27 @@ export default function HouseholdPage() {
             ) : (
                 <div className="space-y-8">
                     {/* Members strip */}
-                    <div className="glass-strong rounded-xl p-5 border border-[#2c2c28] flex flex-wrap items-center justify-between gap-4">
+                    <div className="glass-strong rounded-xl p-5 border border-[#33322c] flex flex-wrap items-center justify-between gap-4">
                         <div className="flex items-center gap-3 flex-wrap">
-                            <span className="text-xs font-semibold uppercase tracking-wider text-[#9e9990] mr-1">
+                            <span className="text-xs font-semibold uppercase tracking-wider text-[#c8c2b7] mr-1">
                                 Members ({active.members.length})
                             </span>
                             {active.members.map((m) => (
                                 <div
                                     key={m._id || m.id}
-                                    className="flex items-center gap-2 pl-1.5 pr-3 py-1 rounded-full bg-[#1f1f1c] border border-[#2c2c28]"
+                                    className="flex items-center gap-2 pl-1.5 pr-3 py-1 rounded-full bg-[#1f1f1c] border border-[#33322c]"
                                 >
-                                    <div className="w-6 h-6 rounded-full bg-[#c96f4a] text-[10px] font-bold text-[#f2f0ec] flex items-center justify-center">
+                                    <div className="w-6 h-6 rounded-full bg-[#c96f4a] text-xs font-bold text-[#f7f5f0] flex items-center justify-center">
                                         {getInitials(m.name)}
                                     </div>
-                                    <span className="text-xs font-medium text-[#e5e1d8]">{m.name}</span>
+                                    <span className="text-xs font-semibold text-[#e5e1d8]">{m.name}</span>
                                 </div>
                             ))}
                         </div>
                         {active.room && (
                             <Link
                                 to={`/rooms/${active.room._id}`}
-                                className="text-xs text-[#c96f4a] hover:text-[#f2f0ec] transition"
+                                className="text-xs text-[#c96f4a] hover:text-[#f7f5f0] transition"
                             >
                                 View linked property →
                             </Link>
@@ -282,14 +274,14 @@ export default function HouseholdPage() {
                             to={`/household/shopping?id=${active._id}`}
                             className="glass-card rounded-xl p-6 group flex flex-col"
                         >
-                            <div className="w-11 h-11 rounded-xl bg-[#242420] border border-[#2c2c28] flex items-center justify-center text-[#c96f4a] mb-4">
+                            <div className="w-11 h-11 rounded-xl bg-[#242420] border border-[#33322c] flex items-center justify-center text-[#c96f4a] mb-4">
                                 <ShoppingBag className="w-5 h-5" />
                             </div>
-                            <p className="text-xs text-[#9e9990]">Shared Shopping List</p>
-                            <p className="font-mono text-2xl font-bold text-[#f2f0ec] tabular-nums mt-0.5">
-                                {pendingItems} <span className="font-sans text-xs font-normal text-[#9e9990]">pending</span>
+                            <p className="text-xs text-[#c8c2b7]">Shared Shopping List</p>
+                            <p className="font-mono text-2xl font-bold text-[#f7f5f0] tabular-nums mt-0.5">
+                                {pendingItems} <span className="font-sans text-xs font-normal text-[#c8c2b7]">pending</span>
                             </p>
-                            <span className="mt-auto pt-4 inline-flex items-center gap-1 text-xs font-medium text-[#c96f4a] group-hover:translate-x-1 transition-transform">
+                            <span className="mt-auto pt-4 inline-flex items-center gap-1 text-xs font-semibold text-[#c96f4a] group-hover:translate-x-1 transition-transform">
                                 Open list <ArrowRight className="w-3.5 h-3.5" />
                             </span>
                         </Link>
@@ -301,7 +293,7 @@ export default function HouseholdPage() {
                             <div className="w-11 h-11 rounded-xl bg-[#c96f4a]/12 border border-[#c96f4a]/35 flex items-center justify-center text-[#c96f4a] mb-4">
                                 <Wallet className="w-5 h-5" />
                             </div>
-                            <p className="text-xs text-[#9e9990]">Your Net Balance</p>
+                            <p className="text-xs text-[#c8c2b7]">Your Net Balance</p>
                             <p
                                 className={`font-mono text-2xl font-bold tabular-nums mt-0.5 ${
                                     netBalance >= 0 ? "text-[#8ac29d]" : "text-[#e08b8b]"
@@ -309,7 +301,7 @@ export default function HouseholdPage() {
                             >
                                 {netBalance >= 0 ? `+${formatINR(netBalance)}` : formatINR(netBalance)}
                             </p>
-                            <span className="mt-auto pt-4 inline-flex items-center gap-1 text-xs font-medium text-[#c96f4a] group-hover:translate-x-1 transition-transform">
+                            <span className="mt-auto pt-4 inline-flex items-center gap-1 text-xs font-semibold text-[#c96f4a] group-hover:translate-x-1 transition-transform">
                                 Splitwise Dashboard <ArrowRight className="w-3.5 h-3.5" />
                             </span>
                         </Link>
@@ -321,12 +313,12 @@ export default function HouseholdPage() {
                             <div className="w-11 h-11 rounded-xl bg-[#5c9a72]/14 border border-[#5c9a72]/35 flex items-center justify-center text-[#8ac29d] mb-4">
                                 <CheckCircle2 className="w-5 h-5" />
                             </div>
-                            <p className="text-xs text-[#9e9990]">Pending Splits Queue</p>
+                            <p className="text-xs text-[#c8c2b7]">Pending Splits Queue</p>
                             <p className="font-mono text-2xl font-bold text-[#e09370] tabular-nums mt-0.5">
                                 {pendingSplits}{" "}
-                                <span className="font-sans text-xs font-normal text-[#9e9990]">to split</span>
+                                <span className="font-sans text-xs font-normal text-[#c8c2b7]">to split</span>
                             </p>
-                            <span className="mt-auto pt-4 inline-flex items-center gap-1 text-xs font-medium text-[#8ac29d] group-hover:translate-x-1 transition-transform">
+                            <span className="mt-auto pt-4 inline-flex items-center gap-1 text-xs font-semibold text-[#8ac29d] group-hover:translate-x-1 transition-transform">
                                 Settlements Ledger <ArrowRight className="w-3.5 h-3.5" />
                             </span>
                         </Link>
@@ -335,14 +327,14 @@ export default function HouseholdPage() {
                             <div className="w-11 h-11 rounded-xl bg-[#c96f4a]/12 border border-[#c96f4a]/35 flex items-center justify-center text-[#e09370] mb-4">
                                 <Bell className="w-5 h-5" />
                             </div>
-                            <p className="text-xs text-[#9e9990]">Active Reminders</p>
-                            <p className="font-mono text-2xl font-bold text-[#f2f0ec] tabular-nums mt-0.5">
+                            <p className="text-xs text-[#c8c2b7]">Active Reminders</p>
+                            <p className="font-mono text-2xl font-bold text-[#f7f5f0] tabular-nums mt-0.5">
                                 {activeReminders}{" "}
-                                <span className="font-sans text-xs font-normal text-[#9e9990]">upcoming</span>
+                                <span className="font-sans text-xs font-normal text-[#c8c2b7]">upcoming</span>
                             </p>
                             <button
                                 onClick={() => setRemOpen(true)}
-                                className="mt-auto pt-4 inline-flex items-center gap-1 text-xs font-medium text-[#e09370] hover:text-[#f2f0ec] transition"
+                                className="mt-auto pt-4 inline-flex items-center gap-1 text-xs font-semibold text-[#e09370] hover:text-[#f7f5f0] transition"
                             >
                                 + Add Reminder
                             </button>
@@ -350,14 +342,14 @@ export default function HouseholdPage() {
                     </div>
 
                     {/* Reminders System */}
-                    <div className="glass-strong rounded-xl p-6 border border-[#2c2c28]">
+                    <div className="glass-strong rounded-xl p-6 border border-[#33322c]">
                         <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
                             <div>
-                                <h2 className="text-xl font-bold text-[#f2f0ec] flex items-center gap-2">
+                                <h2 className="text-xl font-bold text-[#f7f5f0] flex items-center gap-2">
                                     <Bell className="w-5 h-5 text-[#c96f4a]" />
                                     Reminder System
                                 </h2>
-                                <p className="text-xs text-[#9e9990] mt-0.5">
+                                <p className="text-xs text-[#c8c2b7] mt-0.5">
                                     Track unpurchased items, unpaid expenses, chores & payment deadlines.
                                 </p>
                             </div>
@@ -370,7 +362,7 @@ export default function HouseholdPage() {
                         </div>
 
                         {reminders.length === 0 ? (
-                            <div className="glass rounded-xl p-8 text-center text-sm text-[#9e9990]">
+                            <div className="glass rounded-xl p-8 text-center text-sm text-[#c8c2b7]">
                                 No reminders yet — schedule bill deadlines or grocery reminders for the whole group!
                             </div>
                         ) : (
@@ -389,7 +381,7 @@ export default function HouseholdPage() {
                                                     onClick={() => toggleReminder(rem._id)}
                                                     className={`mt-0.5 w-5 h-5 rounded-md border flex items-center justify-center shrink-0 transition ${
                                                         rem.completed
-                                                            ? "bg-[#5c9a72] border-[#5c9a72] text-[#f2f0ec]"
+                                                            ? "bg-[#5c9a72] border-[#5c9a72] text-[#f7f5f0]"
                                                             : "border-white/25 hover:border-[#c96f4a]"
                                                     }`}
                                                 >
@@ -400,8 +392,8 @@ export default function HouseholdPage() {
                                                         <span
                                                             className={`font-semibold text-sm ${
                                                                 rem.completed
-                                                                    ? "line-through text-[#9e9990]"
-                                                                    : "text-[#f2f0ec]"
+                                                                    ? "line-through text-[#c8c2b7]"
+                                                                    : "text-[#f7f5f0]"
                                                             }`}
                                                         >
                                                             {rem.title}
@@ -428,19 +420,19 @@ export default function HouseholdPage() {
                                                         </StatusBadge>
                                                     </div>
                                                     {rem.description && (
-                                                        <p className="text-xs text-[#9e9990] mt-1">
+                                                        <p className="text-xs text-[#c8c2b7] mt-1">
                                                             {rem.description}
                                                         </p>
                                                     )}
                                                     <p
                                                         className={`text-xs mt-1 flex items-center gap-1 ${
                                                             rem.completed
-                                                                ? "text-[#76716a]"
+                                                                ? "text-[#9c968b]"
                                                                 : due.overdue
                                                                   ? "text-[#e08b8b]"
                                                                   : due.urgent
                                                                     ? "text-[#e09370]"
-                                                                    : "text-[#9e9990]"
+                                                                    : "text-[#c8c2b7]"
                                                         }`}
                                                     >
                                                         <Clock className="w-3 h-3" />
@@ -450,7 +442,7 @@ export default function HouseholdPage() {
                                             </div>
                                             <button
                                                 onClick={() => removeReminder(rem._id)}
-                                                className="p-2 rounded-lg text-[#76716a] hover:text-[#e08b8b] hover:bg-[#c05a5a]/10 transition shrink-0"
+                                                className="p-2 rounded-lg text-[#9c968b] hover:text-[#e08b8b] hover:bg-[#c05a5a]/10 transition shrink-0"
                                             >
                                                 <Trash2 className="w-4 h-4" />
                                             </button>
@@ -552,7 +544,7 @@ export default function HouseholdPage() {
                         </select>
                     </div>
                     <div>
-                        <label className="text-xs text-[#9e9990] mb-1 block">Due Date & Time</label>
+                        <label className="text-xs text-[#c8c2b7] mb-1 block">Due Date & Time</label>
                         <input
                             type="datetime-local"
                             required

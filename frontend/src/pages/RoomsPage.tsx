@@ -8,7 +8,6 @@ import {
     PlusCircle,
     Users,
     ArrowUpRight,
-    Sparkles,
     RotateCcw
 } from "lucide-react";
 import { api, getErrorMessage } from "../services/api";
@@ -78,22 +77,11 @@ export default function RoomsPage() {
     return (
         <PageTransition className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
             {/* Header */}
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
-                <div>
-                    <div className="inline-flex items-center gap-1.5 text-xs font-medium text-[#c96f4a] mb-2">
-                        <Sparkles className="w-3.5 h-3.5" />
-                        Find a Room
-                    </div>
-                    <h1 className="text-2xl font-semibold text-[#f2f0ec]">
-                        Discover your next <span className="text-gradient">space</span>
-                    </h1>
-                    <p className="text-[#9e9990] mt-1.5 text-sm sm:text-base">
-                        Search by locality and budget, inspect amenities & map pins, then book or find roommates.
-                    </p>
-                </div>
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                <h1 className="text-2xl font-bold text-[#f7f5f0]">Rooms</h1>
                 <Link
                     to="/add-room"
-                    className="btn-primary px-5 py-3 rounded-xl text-sm flex items-center gap-2 self-start md:self-auto"
+                    className="btn-primary px-5 py-2.5 rounded-xl text-sm inline-flex items-center gap-2 self-start sm:self-auto"
                 >
                     <PlusCircle className="w-4 h-4" />
                     List a Room
@@ -101,10 +89,10 @@ export default function RoomsPage() {
             </div>
 
             {/* Search & Filter Panel */}
-            <div className="glass-strong rounded-xl p-4 sm:p-5 border border-[#2c2c28] mb-8">
+            <div className="glass-strong rounded-xl p-4 sm:p-5 border border-[#33322c] mb-8">
                 <div className="flex flex-col sm:flex-row gap-3">
                     <div className="relative flex-1">
-                        <Search className="w-4 h-4 text-[#9e9990] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                        <Search className="w-4 h-4 text-[#c8c2b7] absolute left-3.5 top-1/2 -translate-y-1/2" />
                         <input
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
@@ -203,10 +191,10 @@ export default function RoomsPage() {
                                     <button
                                         key={pill.value}
                                         onClick={() => setListingKind(pill.value)}
-                                        className={`px-3 py-1 rounded-full text-xs font-medium border transition ${
+                                        className={`px-3 py-1 rounded-full text-xs font-semibold border transition ${
                                             listingKind === pill.value
-                                                ? "bg-[#c96f4a]/18 text-[#f2f0ec] border-[#c96f4a]/50"
-                                                : "bg-[#1b1b19] text-[#9e9990] border-[#262622] hover:text-[#f2f0ec]"
+                                                ? "bg-[#c96f4a]/18 text-[#f7f5f0] border-[#c96f4a]/50"
+                                                : "bg-[#1b1b19] text-[#c8c2b7] border-[#262622] hover:text-[#f7f5f0]"
                                         }`}
                                     >
                                         {pill.label}
@@ -226,8 +214,8 @@ export default function RoomsPage() {
 
             {/* Results meta */}
             {!loading && !error && (
-                <p className="text-sm text-[#9e9990] mb-5">
-                    Showing <span className="text-[#f2f0ec] font-semibold">{rooms.length}</span>{" "}
+                <p className="text-sm text-[#c8c2b7] mb-5">
+                    Showing <span className="text-[#f7f5f0] font-semibold">{rooms.length}</span>{" "}
                     available {rooms.length === 1 ? "property" : "properties"}
                 </p>
             )}
@@ -241,9 +229,9 @@ export default function RoomsPage() {
                 </div>
             ) : rooms.length === 0 ? (
                 <div className="glass-strong rounded-xl p-12 text-center border border-[#262622]">
-                    <Search className="w-10 h-10 text-[#76716a] mx-auto mb-3" />
-                    <h3 className="text-lg font-semibold text-[#f2f0ec]">No matching rooms found</h3>
-                    <p className="text-sm text-[#9e9990] mt-1">
+                    <Search className="w-10 h-10 text-[#9c968b] mx-auto mb-3" />
+                    <h3 className="text-lg font-semibold text-[#f7f5f0]">No matching rooms found</h3>
+                    <p className="text-sm text-[#c8c2b7] mt-1">
                         Try clearing filters, expanding your budget, or listing a room yourself.
                     </p>
                     <div className="flex justify-center gap-3 mt-6">
@@ -283,7 +271,7 @@ export default function RoomsPage() {
                                 </div>
                                 <div className="absolute bottom-3 left-4 right-4 flex items-end justify-between">
                                     <div>
-                                        <span className="font-mono font-bold text-xl text-[#f2f0ec] tabular-nums">
+                                        <span className="font-mono font-bold text-xl text-[#f7f5f0] tabular-nums">
                                             {formatINR(room.rent)}
                                         </span>
                                         <span className="text-xs text-[#c9c4bc]">/month</span>
@@ -297,11 +285,11 @@ export default function RoomsPage() {
                             <div className="p-5 flex-1 flex flex-col">
                                 <Link
                                     to={`/rooms/${room._id}`}
-                                    className="font-bold text-[#f2f0ec] group-hover:text-[#c96f4a] transition line-clamp-1"
+                                    className="font-bold text-[#f7f5f0] group-hover:text-[#c96f4a] transition line-clamp-1"
                                 >
                                     {room.title}
                                 </Link>
-                                <div className="flex items-center gap-1.5 text-xs text-[#9e9990] mt-1">
+                                <div className="flex items-center gap-1.5 text-xs text-[#c8c2b7] mt-1">
                                     <MapPin className="w-3.5 h-3.5 text-[#c96f4a] shrink-0" />
                                     <span className="truncate">
                                         {room.locality}, {room.city}
@@ -309,13 +297,13 @@ export default function RoomsPage() {
                                 </div>
 
                                 <div className="flex flex-wrap gap-1.5 mt-3.5">
-                                    <span className="px-2.5 py-0.5 rounded-full text-[11px] bg-[#1f1f1c] border border-[#262622] text-[#c9c4bc]">
+                                    <span className="px-2.5 py-0.5 rounded-full text-xs bg-[#1f1f1c] border border-[#262622] text-[#c9c4bc]">
                                         {labelize(room.furnishing)}
                                     </span>
                                     {(room.amenities || []).slice(0, 3).map((a) => (
                                         <span
                                             key={a}
-                                            className="px-2.5 py-0.5 rounded-full text-[11px] bg-[#1f1f1c] border border-[#262622] text-[#c9c4bc]"
+                                            className="px-2.5 py-0.5 rounded-full text-xs bg-[#1f1f1c] border border-[#262622] text-[#c9c4bc]"
                                         >
                                             {a}
                                         </span>

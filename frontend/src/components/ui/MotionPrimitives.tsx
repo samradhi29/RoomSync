@@ -52,16 +52,16 @@ export function AnimatedModal({
                         animate={{ opacity: 1, y: 0, scale: 1 }}
                         exit={{ opacity: 0, y: 8, scale: 0.98 }}
                         transition={{ duration: 0.18, ease: "easeOut" }}
-                        className={`relative w-full ${maxWidth} bg-[#181817] rounded-2xl border border-[#2c2c28] max-h-[90vh] flex flex-col overflow-hidden`}
+                        className={`relative w-full ${maxWidth} bg-[#1a1a18] rounded-2xl border border-[#33322c] max-h-[90vh] flex flex-col overflow-hidden`}
                     >
-                        <div className="flex items-start justify-between gap-4 px-5 py-4 border-b border-[#2c2c28]">
+                        <div className="flex items-start justify-between gap-4 px-5 py-4 border-b border-[#33322c]">
                             <div>
-                                <h3 className="text-base font-semibold text-[#f2f0ec]">{title}</h3>
-                                {subtitle && <p className="text-xs text-[#9e9990] mt-0.5">{subtitle}</p>}
+                                <h3 className="text-base font-semibold text-[#f7f5f0]">{title}</h3>
+                                {subtitle && <p className="text-xs text-[#c8c2b7] mt-0.5">{subtitle}</p>}
                             </div>
                             <button
                                 onClick={onClose}
-                                className="p-1.5 rounded-lg text-[#9e9990] hover:text-[#f2f0ec] hover:bg-[#242421] transition"
+                                className="p-1.5 rounded-lg text-[#c8c2b7] hover:text-[#f7f5f0] hover:bg-[#242421] transition"
                             >
                                 <X className="w-4 h-4" />
                             </button>
@@ -92,7 +92,7 @@ export function StatusBadge({
     };
     return (
         <span
-            className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium border ${styles[tone]}`}
+            className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-semibold border ${styles[tone]}`}
         >
             {children}
         </span>
@@ -116,7 +116,7 @@ export function DarkMapEmbed({
     const gmapsUrl = `https://www.google.com/maps?q=${lat},${lng}`;
 
     return (
-        <div className={`relative w-full ${heightClass} rounded-xl overflow-hidden border border-[#2c2c28] bg-[#181817]`}>
+        <div className={`relative w-full ${heightClass} rounded-xl overflow-hidden border border-[#33322c] bg-[#1a1a18]`}>
             <iframe
                 title={label || "Property location map"}
                 src={src}
@@ -124,7 +124,7 @@ export function DarkMapEmbed({
                 loading="lazy"
             />
             <div className="absolute bottom-2.5 left-2.5 right-2.5 flex items-center justify-between gap-2 pointer-events-none">
-                <div className="pointer-events-auto bg-[#181817]/95 border border-[#2c2c28] px-2.5 py-1 rounded-lg flex items-center gap-1.5 text-[11px] text-[#f2f0ec]">
+                <div className="pointer-events-auto bg-[#1a1a18]/95 border border-[#33322c] px-2.5 py-1 rounded-lg flex items-center gap-1.5 text-xs text-[#f7f5f0]">
                     <MapPin className="w-3 h-3 text-[#c96f4a]" />
                     <span className="truncate max-w-[200px]">
                         {label || `${lat.toFixed(4)}, ${lng.toFixed(4)}`}
@@ -134,7 +134,7 @@ export function DarkMapEmbed({
                     href={gmapsUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="pointer-events-auto bg-[#181817]/95 border border-[#2c2c28] px-2.5 py-1 rounded-lg flex items-center gap-1 text-[11px] text-[#c96f4a] hover:text-[#e09370] transition"
+                    className="pointer-events-auto bg-[#1a1a18]/95 border border-[#33322c] px-2.5 py-1 rounded-lg flex items-center gap-1 text-xs text-[#c96f4a] hover:text-[#e09370] transition"
                 >
                     Open Maps <ExternalLink className="w-3 h-3" />
                 </a>
@@ -145,7 +145,7 @@ export function DarkMapEmbed({
 
 export function SkeletonCard() {
     return (
-        <div className="bg-[#181817] border border-[#2c2c28] rounded-xl overflow-hidden animate-pulse">
+        <div className="bg-[#1a1a18] border border-[#33322c] rounded-xl overflow-hidden animate-pulse">
             <div className="h-44 bg-[#22221f]" />
             <div className="p-4 space-y-2.5">
                 <div className="h-4 bg-[#262622] rounded w-3/4" />

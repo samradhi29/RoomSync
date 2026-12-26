@@ -114,8 +114,8 @@ export default function ShoppingPage() {
         const cost = Number(actualCost) || 0;
         const myId = getUserId(user);
 
-        if (splitChoice === "split-now" && cost <= 0) {
-            toast("Enter a valid purchase amount to split", "error");
+        if (splitChoice !== "none" && cost <= 0) {
+            toast("Enter a valid purchase amount to save an expense", "error");
             return;
         }
         if (splitChoice === "split-now" && selectedMemberIds.length === 0) {
@@ -158,14 +158,15 @@ export default function ShoppingPage() {
         }
 
         setSavingBuy(true);
+        let shoppingMarkedBought = false;
         try {
             const { data } = await api.patch(`/shopping/${buyTarget._id}/buy`, {
                 actualCost: cost,
                 splitStatus: splitChoice
             });
             setItems((prev) => prev.map((it) => (it._id === buyTarget._id ? data.data : it)));
+            shoppingMarkedBought = true;
 
-            // Push into frontend-only Splitwise adapter!
             if (splitChoice === "split-now" || splitChoice === "split-later") {
                 await createExpense({
                     householdId: household._id,
@@ -190,7 +191,7 @@ export default function ShoppingPage() {
 
             toast(
                 splitChoice === "split-now"
-                    ? "Marked bought & split with group (local Splitwise state)!"
+                    ? "Marked bought & split with group!"
                     : splitChoice === "split-later"
                       ? "Marked bought & saved to your Split Later queue!"
                       : "Marked as bought!",
@@ -198,7 +199,18 @@ export default function ShoppingPage() {
             );
             setBuyTarget(null);
         } catch (err) {
-            toast(getErrorMessage(err, "Failed to mark item as bought"), "error");
+            let message = getErrorMessage(err, "Failed to mark item as bought");
+            if (shoppingMarkedBought && splitChoice !== "none") {
+                try {
+                    const { data } = await api.patch(`/shopping/${buyTarget._id}/unbuy`);
+                    setItems((prev) =>
+                        prev.map((item) => (item._id === buyTarget._id ? data.data : item))
+                    );
+                } catch (rollbackError) {
+                    message += `; could not revert the shopping item: ${getErrorMessage(rollbackError)}`;
+                }
+            }
+            toast(message, "error");
         } finally {
             setSavingBuy(false);
         }
@@ -230,20 +242,17 @@ export default function ShoppingPage() {
         <PageTransition className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
             <Link
                 to="/household"
-                className="inline-flex items-center gap-2 text-sm text-[#9e9990] hover:text-[#f2f0ec] mb-6 transition"
+                className="inline-flex items-center gap-2 text-sm text-[#c8c2b7] hover:text-[#f7f5f0] mb-6 transition"
             >
                 <ArrowLeft className="w-4 h-4" /> Back to Household Hub
             </Link>
 
             <div className="flex flex-wrap items-end justify-between gap-4 mb-8">
                 <div>
-                    <h1 className="text-2xl font-semibold text-[#f2f0ec] flex items-center gap-3">
+                    <h1 className="text-2xl font-bold text-[#f7f5f0] flex items-center gap-2.5">
                         <ShoppingBag className="w-6 h-6 text-[#c96f4a]" />
-                        Shared Shopping List
+                        Shopping List
                     </h1>
-                    <p className="text-sm text-[#9e9990] mt-1">
-                        Add items one at a time. Mark bought so roommates never double-purchase, then Split Now or Later.
-                    </p>
                 </div>
                 {household && (
                     <Link
@@ -260,7 +269,7 @@ export default function ShoppingPage() {
                     <Loader2 className="w-6 h-6 animate-spin text-[#c96f4a] mx-auto" />
                 </div>
             ) : !household ? (
-                <div className="glass-strong rounded-xl p-10 text-center text-[#9e9990]">
+                <div className="glass-strong rounded-xl p-10 text-center text-[#c8c2b7]">
                     Join or create a household first to use the shared shopping list.
                 </div>
             ) : (
@@ -268,7 +277,7 @@ export default function ShoppingPage() {
                     {/* Quick Add Bar */}
                     <form
                         onSubmit={handleAdd}
-                        className="glass-strong rounded-xl p-5 border border-[#2c2c28] grid grid-cols-1 sm:grid-cols-12 gap-3"
+                        className="glass-strong rounded-xl p-5 border border-[#33322c] grid grid-cols-1 sm:grid-cols-12 gap-3"
                     >
                         <input
                             required
@@ -318,7 +327,7 @@ export default function ShoppingPage() {
                             To Buy ({pending.length})
                         </h2>
                         {pending.length === 0 ? (
-                            <div className="glass rounded-xl p-8 text-center text-sm text-[#9e9990]">
+                            <div className="glass rounded-xl p-8 text-center text-sm text-[#c8c2b7]">
                                 Nothing pending! Your kitchen is fully stocked.
                             </div>
                         ) : (
@@ -335,11 +344,11 @@ export default function ShoppingPage() {
                                         >
                                             <div className="min-w-0">
                                                 <div className="flex items-center gap-2 flex-wrap">
-                                                    <span className="font-semibold text-[#f2f0ec]">{item.name}</span>
+                                                    <span className="font-semibold text-[#f7f5f0]">{item.name}</span>
                                                     <StatusBadge tone="cyan">{item.quantity}</StatusBadge>
                                                     <StatusBadge tone="slate">{labelize(item.category)}</StatusBadge>
                                                 </div>
-                                                <p className="text-xs text-[#9e9990] mt-1">
+                                                <p className="text-xs text-[#c8c2b7] mt-1">
                                                     Added by <span className="text-[#e5e1d8]">{item.addedBy?.name}</span>
                                                     {item.estimatedCost ? ` · Est. ${formatINR(item.estimatedCost)}` : ""}
                                                 </p>
@@ -353,7 +362,7 @@ export default function ShoppingPage() {
                                                 </button>
                                                 <button
                                                     onClick={() => remove(item._id)}
-                                                    className="p-2 rounded-xl text-[#76716a] hover:text-[#e08b8b] hover:bg-[#c05a5a]/10 transition"
+                                                    className="p-2 rounded-xl text-[#9c968b] hover:text-[#e08b8b] hover:bg-[#c05a5a]/10 transition"
                                                 >
                                                     <Trash2 className="w-4 h-4" />
                                                 </button>
@@ -371,7 +380,7 @@ export default function ShoppingPage() {
                             Already Purchased ({bought.length})
                         </h2>
                         {bought.length === 0 ? (
-                            <div className="glass rounded-xl p-6 text-sm text-[#9e9990]">
+                            <div className="glass rounded-xl p-6 text-sm text-[#c8c2b7]">
                                 Items marked as bought appear here so no one buys them twice.
                             </div>
                         ) : (
@@ -399,7 +408,7 @@ export default function ShoppingPage() {
                                                     <StatusBadge tone="amber">In Split Later Queue</StatusBadge>
                                                 )}
                                             </div>
-                                            <p className="text-xs text-[#9e9990] mt-1">
+                                            <p className="text-xs text-[#c8c2b7] mt-1">
                                                 Bought by <span className="text-[#8ac29d]">{item.boughtBy?.name || "Member"}</span>
                                             </p>
                                         </div>
@@ -412,7 +421,7 @@ export default function ShoppingPage() {
                                             </button>
                                             <button
                                                 onClick={() => remove(item._id)}
-                                                className="p-2 rounded-xl text-[#76716a] hover:text-[#e08b8b] transition"
+                                                className="p-2 rounded-xl text-[#9c968b] hover:text-[#e08b8b] transition"
                                             >
                                                 <Trash2 className="w-4 h-4" />
                                             </button>
@@ -456,13 +465,13 @@ export default function ShoppingPage() {
                                 className={`p-3.5 rounded-xl border text-left transition ${
                                     splitChoice === "split-now"
                                         ? "bg-[#c96f4a]/15 border-[#c96f4a]/60"
-                                        : "bg-[#161614] border-[#2c2c28]"
+                                        : "bg-[#161614] border-[#33322c]"
                                 }`}
                             >
-                                <div className="flex items-center gap-2 text-sm font-semibold text-[#f2f0ec]">
+                                <div className="flex items-center gap-2 text-sm font-semibold text-[#f7f5f0]">
                                     <Wallet className="w-4 h-4 text-[#c96f4a]" /> Split Now
                                 </div>
-                                <p className="text-[11px] text-[#9e9990] mt-1">
+                                <p className="text-xs text-[#c8c2b7] mt-1">
                                     Divide equal or custom right away
                                 </p>
                             </button>
@@ -472,20 +481,20 @@ export default function ShoppingPage() {
                                 className={`p-3.5 rounded-xl border text-left transition ${
                                     splitChoice === "split-later"
                                         ? "bg-[#c96f4a]/15 border-[#c96f4a]/60"
-                                        : "bg-[#161614] border-[#2c2c28]"
+                                        : "bg-[#161614] border-[#33322c]"
                                 }`}
                             >
-                                <div className="flex items-center gap-2 text-sm font-semibold text-[#f2f0ec]">
+                                <div className="flex items-center gap-2 text-sm font-semibold text-[#f7f5f0]">
                                     <Clock className="w-4 h-4 text-[#c96f4a]" /> Split Later
                                 </div>
-                                <p className="text-[11px] text-[#9e9990] mt-1">
+                                <p className="text-xs text-[#c8c2b7] mt-1">
                                     Save to your pending split queue
                                 </p>
                             </button>
                         </div>
 
                         {splitChoice === "split-now" && (
-                            <div className="glass rounded-xl p-4 space-y-3 border border-[#2c2c28]">
+                            <div className="glass rounded-xl p-4 space-y-3 border border-[#33322c]">
                                 <div className="flex items-center justify-between">
                                     <span className="text-xs font-semibold text-[#c9c4bc]">
                                         Split Between
@@ -496,10 +505,10 @@ export default function ShoppingPage() {
                                                 key={m}
                                                 type="button"
                                                 onClick={() => setSplitMode(m)}
-                                                className={`px-2.5 py-1 rounded-md text-[11px] font-medium ${
+                                                className={`px-2.5 py-1 rounded-md text-xs font-semibold ${
                                                     splitMode === m
-                                                        ? "bg-[#c96f4a] text-[#f2f0ec]"
-                                                        : "text-[#9e9990]"
+                                                        ? "bg-[#c96f4a] text-[#f7f5f0]"
+                                                        : "text-[#c8c2b7]"
                                                 }`}
                                             >
                                                 {labelize(m)}
@@ -558,8 +567,8 @@ export default function ShoppingPage() {
                             </div>
                         )}
 
-                        <p className="text-[11px] text-[#9e9990]">
-                            Expenses are currently stored in the frontend Splitwise adapter (localStorage) — ready to connect to your Code0 backend.
+                        <p className="text-xs text-[#c8c2b7]">
+                            Shared expenses are saved to the household expense ledger.
                         </p>
 
                         <div className="flex justify-end gap-2 pt-2">

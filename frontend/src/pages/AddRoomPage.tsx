@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
-import { MapPin, Plus, X, Loader2, Sparkles, Image as ImageIcon } from "lucide-react";
+import { MapPin, Plus, X, Loader2, Image as ImageIcon } from "lucide-react";
 import { api, getErrorMessage } from "../services/api";
 import { useAuth } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
@@ -115,23 +115,14 @@ export default function AddRoomPage() {
 
     return (
         <PageTransition className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-            <div className="mb-8">
-                <div className="inline-flex items-center gap-1.5 text-xs font-medium text-[#c96f4a] mb-2">
-                    <Sparkles className="w-3.5 h-3.5" />
-                    List a Room
-                </div>
-                <h1 className="text-2xl font-semibold text-[#f2f0ec]">
-                    List your property or <span className="text-gradient">shared space</span>
-                </h1>
-                <p className="text-[#9e9990] mt-1.5 text-sm">
-                    Whether you&apos;re an owner or already living in a flat looking for a roommate, publish it in minutes.
-                </p>
+            <div className="mb-6">
+                <h1 className="text-2xl font-bold text-[#f7f5f0]">List a Room</h1>
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-6">
                 {/* Listing Type & Basics */}
-                <div className="glass-strong rounded-xl p-6 border border-[#2c2c28] space-y-5">
-                    <h2 className="text-lg font-bold text-[#f2f0ec]">Property Basics</h2>
+                <div className="glass-strong rounded-xl p-6 border border-[#33322c] space-y-5">
+                    <h2 className="text-lg font-bold text-[#f7f5f0]">Property Basics</h2>
 
                     <div className="grid grid-cols-2 gap-3">
                         {[
@@ -148,15 +139,15 @@ export default function AddRoomPage() {
                                         : "bg-[#161614] border-[#262622] hover:border-white/20"
                                 }`}
                             >
-                                <p className="font-semibold text-[#f2f0ec] text-sm">{opt.title}</p>
-                                <p className="text-xs text-[#9e9990] mt-0.5">{opt.desc}</p>
+                                <p className="font-semibold text-[#f7f5f0] text-sm">{opt.title}</p>
+                                <p className="text-xs text-[#c8c2b7] mt-0.5">{opt.desc}</p>
                             </button>
                         ))}
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div className="sm:col-span-2">
-                            <label className="text-xs font-medium text-[#c9c4bc] mb-1.5 block">
+                            <label className="text-xs font-semibold text-[#c9c4bc] mb-1.5 block">
                                 Listing Title
                             </label>
                             <input
@@ -170,7 +161,7 @@ export default function AddRoomPage() {
                         </div>
 
                         <div className="sm:col-span-2">
-                            <label className="text-xs font-medium text-[#c9c4bc] mb-1.5 block">
+                            <label className="text-xs font-semibold text-[#c9c4bc] mb-1.5 block">
                                 Description (min 20 characters)
                             </label>
                             <textarea
@@ -185,7 +176,7 @@ export default function AddRoomPage() {
                         </div>
 
                         <div>
-                            <label className="text-xs font-medium text-[#c9c4bc] mb-1.5 block">
+                            <label className="text-xs font-semibold text-[#c9c4bc] mb-1.5 block">
                                 Monthly Rent (₹)
                             </label>
                             <input
@@ -198,7 +189,7 @@ export default function AddRoomPage() {
                             />
                         </div>
                         <div>
-                            <label className="text-xs font-medium text-[#c9c4bc] mb-1.5 block">
+                            <label className="text-xs font-semibold text-[#c9c4bc] mb-1.5 block">
                                 Security Deposit (₹)
                             </label>
                             <input
@@ -212,7 +203,7 @@ export default function AddRoomPage() {
                         </div>
 
                         <div>
-                            <label className="text-xs font-medium text-[#c9c4bc] mb-1.5 block">
+                            <label className="text-xs font-semibold text-[#c9c4bc] mb-1.5 block">
                                 Room Type
                             </label>
                             <select
@@ -227,7 +218,7 @@ export default function AddRoomPage() {
                         </div>
 
                         <div>
-                            <label className="text-xs font-medium text-[#c9c4bc] mb-1.5 block">
+                            <label className="text-xs font-semibold text-[#c9c4bc] mb-1.5 block">
                                 Furnishing
                             </label>
                             <select
@@ -242,7 +233,7 @@ export default function AddRoomPage() {
                         </div>
 
                         <div>
-                            <label className="text-xs font-medium text-[#c9c4bc] mb-1.5 block">
+                            <label className="text-xs font-semibold text-[#c9c4bc] mb-1.5 block">
                                 Gender Preference
                             </label>
                             <select
@@ -259,7 +250,7 @@ export default function AddRoomPage() {
                         </div>
 
                         <div>
-                            <label className="text-xs font-medium text-[#c9c4bc] mb-1.5 block">
+                            <label className="text-xs font-semibold text-[#c9c4bc] mb-1.5 block">
                                 Available From
                             </label>
                             <input
@@ -272,7 +263,7 @@ export default function AddRoomPage() {
                         </div>
 
                         <div>
-                            <label className="text-xs font-medium text-[#c9c4bc] mb-1.5 block">
+                            <label className="text-xs font-semibold text-[#c9c4bc] mb-1.5 block">
                                 Flat Capacity
                             </label>
                             <input
@@ -288,9 +279,9 @@ export default function AddRoomPage() {
                 </div>
 
                 {/* Location & Map Pin */}
-                <div className="glass-strong rounded-xl p-6 border border-[#2c2c28] space-y-4">
+                <div className="glass-strong rounded-xl p-6 border border-[#33322c] space-y-4">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                        <h2 className="text-lg font-bold text-[#f2f0ec] flex items-center gap-2">
+                        <h2 className="text-lg font-bold text-[#f7f5f0] flex items-center gap-2">
                             <MapPin className="w-5 h-5 text-[#c96f4a]" />
                             Location & Map Pin
                         </h2>
@@ -305,7 +296,7 @@ export default function AddRoomPage() {
                                         setLat(pin.lat);
                                         setLng(pin.lng);
                                     }}
-                                    className="px-2.5 py-1 rounded-full text-[11px] bg-[#1f1f1c] border border-[#2c2c28] text-[#c9c4bc] hover:border-[#c96f4a]/50 hover:text-[#e5e1d8] transition"
+                                    className="px-2.5 py-1 rounded-full text-xs bg-[#1f1f1c] border border-[#33322c] text-[#c9c4bc] hover:border-[#c96f4a]/50 hover:text-[#e5e1d8] transition"
                                 >
                                     {pin.label}
                                 </button>
@@ -356,9 +347,9 @@ export default function AddRoomPage() {
                 </div>
 
                 {/* Amenities & Photos */}
-                <div className="glass-strong rounded-xl p-6 border border-[#2c2c28] space-y-5">
+                <div className="glass-strong rounded-xl p-6 border border-[#33322c] space-y-5">
                     <div>
-                        <h2 className="text-lg font-bold text-[#f2f0ec] mb-3">Facilities & Amenities</h2>
+                        <h2 className="text-lg font-bold text-[#f7f5f0] mb-3">Facilities & Amenities</h2>
                         <div className="flex flex-wrap gap-2">
                             {AMENITY_OPTIONS.map((item) => {
                                 const selected = amenities.includes(item);
@@ -367,10 +358,10 @@ export default function AddRoomPage() {
                                         key={item}
                                         type="button"
                                         onClick={() => toggleAmenity(item)}
-                                        className={`px-3.5 py-1.5 rounded-xl text-xs font-medium border transition ${
+                                        className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold border transition ${
                                             selected
-                                                ? "bg-[#c96f4a]/18 border-[#c96f4a]/60 text-[#f2f0ec]"
-                                                : "bg-[#1b1b19] border-[#2c2c28] text-[#9e9990] hover:text-[#f2f0ec]"
+                                                ? "bg-[#c96f4a]/18 border-[#c96f4a]/60 text-[#f7f5f0]"
+                                                : "bg-[#1b1b19] border-[#33322c] text-[#c8c2b7] hover:text-[#f7f5f0]"
                                         }`}
                                     >
                                         {item}
@@ -381,7 +372,7 @@ export default function AddRoomPage() {
                     </div>
 
                     <div className="pt-4 border-t border-[#262622]">
-                        <h2 className="text-lg font-bold text-[#f2f0ec] mb-3 flex items-center gap-2">
+                        <h2 className="text-lg font-bold text-[#f7f5f0] mb-3 flex items-center gap-2">
                             <ImageIcon className="w-5 h-5 text-[#c96f4a]" />
                             Photos
                         </h2>
@@ -402,12 +393,12 @@ export default function AddRoomPage() {
                         </div>
                         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4">
                             {images.map((url, idx) => (
-                                <div key={`${url}-${idx}`} className="relative h-24 rounded-xl overflow-hidden border border-[#2c2c28] group">
+                                <div key={`${url}-${idx}`} className="relative h-24 rounded-xl overflow-hidden border border-[#33322c] group">
                                     <img src={url} alt="" className="w-full h-full object-cover" />
                                     <button
                                         type="button"
                                         onClick={() => setImages((prev) => prev.filter((_, i) => i !== idx))}
-                                        className="absolute top-1.5 right-1.5 p-1 rounded-full bg-black/70 text-[#f2f0ec] opacity-0 group-hover:opacity-100 transition"
+                                        className="absolute top-1.5 right-1.5 p-1 rounded-full bg-black/70 text-[#f7f5f0] opacity-0 group-hover:opacity-100 transition"
                                     >
                                         <X className="w-3.5 h-3.5" />
                                     </button>

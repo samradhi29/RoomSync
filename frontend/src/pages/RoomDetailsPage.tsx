@@ -90,7 +90,7 @@ export default function RoomDetailsPage() {
     if (!room) {
         return (
             <div className="max-w-3xl mx-auto px-4 py-20 text-center">
-                <h2 className="text-2xl font-bold text-[#f2f0ec]">Room not found</h2>
+                <h2 className="text-2xl font-bold text-[#f7f5f0]">Room not found</h2>
                 <Link to="/rooms" className="btn-primary inline-flex mt-6 px-6 py-3 rounded-xl text-sm">
                     Back to Rooms
                 </Link>
@@ -108,7 +108,7 @@ export default function RoomDetailsPage() {
         <PageTransition className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
             <Link
                 to="/rooms"
-                className="inline-flex items-center gap-2 text-sm text-[#9e9990] hover:text-[#f2f0ec] mb-6 transition"
+                className="inline-flex items-center gap-2 text-sm text-[#c8c2b7] hover:text-[#f7f5f0] mb-6 transition"
             >
                 <ArrowLeft className="w-4 h-4" /> Back to Explore Rooms
             </Link>
@@ -122,7 +122,7 @@ export default function RoomDetailsPage() {
                             key={activeImg}
                             initial={{ opacity: 0.4, scale: 0.99 }}
                             animate={{ opacity: 1, scale: 1 }}
-                            className="relative h-72 sm:h-96 rounded-xl overflow-hidden border border-[#2c2c28]"
+                            className="relative h-72 sm:h-96 rounded-xl overflow-hidden border border-[#33322c]"
                         >
                             <img
                                 src={images[activeImg]}
@@ -159,8 +159,8 @@ export default function RoomDetailsPage() {
                     </div>
 
                     {/* Details Card */}
-                    <div className="glass-strong rounded-xl p-6 sm:p-8 border border-[#2c2c28]">
-                        <h1 className="text-xl sm:text-2xl font-semibold text-[#f2f0ec]">{room.title}</h1>
+                    <div className="glass-strong rounded-xl p-6 sm:p-8 border border-[#33322c]">
+                        <h1 className="text-xl sm:text-2xl font-semibold text-[#f7f5f0]">{room.title}</h1>
                         <div className="flex items-center gap-2 text-[#c9c4bc] text-sm mt-2">
                             <MapPin className="w-4 h-4 text-[#c96f4a]" />
                             {room.address || `${room.locality}, ${room.city}`}
@@ -188,25 +188,25 @@ export default function RoomDetailsPage() {
                             ].map((spec) => (
                                 <div key={spec.label} className="glass rounded-xl p-3.5">
                                     <spec.icon className="w-4 h-4 text-[#c96f4a] mb-1.5" />
-                                    <p className="text-[11px] text-[#9e9990]">{spec.label}</p>
-                                    <p className="text-sm font-semibold text-[#f2f0ec] mt-0.5">{spec.value}</p>
+                                    <p className="text-xs text-[#c8c2b7]">{spec.label}</p>
+                                    <p className="text-sm font-semibold text-[#f7f5f0] mt-0.5">{spec.value}</p>
                                 </div>
                             ))}
                         </div>
 
                         {/* Amenities */}
                         <div className="mt-7">
-                            <h3 className="text-sm font-semibold text-[#f2f0ec] uppercase tracking-wider mb-3">
+                            <h3 className="text-sm font-semibold text-[#f7f5f0] uppercase tracking-wider mb-3">
                                 Amenities & Facilities
                             </h3>
                             <div className="flex flex-wrap gap-2">
                                 {(room.amenities || []).length === 0 ? (
-                                    <span className="text-sm text-[#9e9990]">No amenities listed</span>
+                                    <span className="text-sm text-[#c8c2b7]">No amenities listed</span>
                                 ) : (
                                     room.amenities.map((a) => (
                                         <span
                                             key={a}
-                                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#1f1f1c] border border-[#2c2c28] text-xs font-medium text-[#e5e1d8]"
+                                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#1f1f1c] border border-[#33322c] text-xs font-semibold text-[#e5e1d8]"
                                         >
                                             <CheckCircle2 className="w-3.5 h-3.5 text-[#8ac29d]" />
                                             {a}
@@ -218,8 +218,8 @@ export default function RoomDetailsPage() {
                     </div>
 
                     {/* Map Pin Location */}
-                    <div className="glass-strong rounded-xl p-6 border border-[#2c2c28]">
-                        <h3 className="text-lg font-bold text-[#f2f0ec] mb-3 flex items-center gap-2">
+                    <div className="glass-strong rounded-xl p-6 border border-[#33322c]">
+                        <h3 className="text-lg font-bold text-[#f7f5f0] mb-3 flex items-center gap-2">
                             <MapPin className="w-5 h-5 text-[#c96f4a]" />
                             Map Location
                         </h3>
@@ -232,25 +232,25 @@ export default function RoomDetailsPage() {
                     </div>
 
                     {/* People looking for roommates here */}
-                    <div className="glass-strong rounded-xl p-6 border border-[#2c2c28]">
+                    <div className="glass-strong rounded-xl p-6 border border-[#33322c]">
                         <div className="flex items-center justify-between gap-3 mb-4">
                             <div>
-                                <h3 className="text-lg font-bold text-[#f2f0ec]">
+                                <h3 className="text-lg font-bold text-[#f7f5f0]">
                                     Roommates interested in this property
                                 </h3>
-                                <p className="text-xs text-[#9e9990] mt-0.5">
+                                <p className="text-xs text-[#c8c2b7] mt-0.5">
                                     {profiles.length} linked profile{profiles.length === 1 ? "" : "s"}
                                 </p>
                             </div>
                             <Link
                                 to={`/roommates?roomId=${room._id}&city=${encodeURIComponent(room.city)}`}
-                                className="text-xs text-[#c96f4a] hover:text-[#f2f0ec] font-medium"
+                                className="text-xs text-[#c96f4a] hover:text-[#f7f5f0] font-medium"
                             >
                                 Explore all →
                             </Link>
                         </div>
                         {profiles.length === 0 ? (
-                            <div className="glass rounded-xl p-5 text-sm text-[#9e9990] flex items-center justify-between gap-4">
+                            <div className="glass rounded-xl p-5 text-sm text-[#c8c2b7] flex items-center justify-between gap-4">
                                 <span>Be the first to link your roommate profile to this space!</span>
                                 <Link
                                     to={`/profile/create?roomId=${room._id}&city=${encodeURIComponent(room.city)}&locality=${encodeURIComponent(room.locality)}`}
@@ -267,14 +267,14 @@ export default function RoomDetailsPage() {
                                         to={`/roommates?roomId=${room._id}`}
                                         className="glass rounded-xl p-4 hover:border-[#c96f4a]/40 transition flex items-center gap-3"
                                     >
-                                        <div className="w-10 h-10 rounded-xl bg-[#c96f4a] flex items-center justify-center font-bold text-sm text-[#f2f0ec] shrink-0">
+                                        <div className="w-10 h-10 rounded-xl bg-[#c96f4a] flex items-center justify-center font-bold text-sm text-[#f7f5f0] shrink-0">
                                             {getInitials(p.name)}
                                         </div>
                                         <div className="min-w-0">
-                                            <p className="font-semibold text-[#f2f0ec] text-sm truncate">
+                                            <p className="font-semibold text-[#f7f5f0] text-sm truncate">
                                                 {p.name}, {p.age}
                                             </p>
-                                            <p className="text-xs text-[#9e9990] truncate">
+                                            <p className="text-xs text-[#c8c2b7] truncate">
                                                 {p.profession} · {labelize(p.foodHabits)} · {labelize(p.sleepSchedule)}
                                             </p>
                                         </div>
@@ -287,16 +287,16 @@ export default function RoomDetailsPage() {
 
                 {/* Sticky Action Sidebar */}
                 <div className="space-y-5">
-                    <div className="glass-strong rounded-xl p-6 border border-[#2c2c28] sticky top-24">
+                    <div className="glass-strong rounded-xl p-6 border border-[#33322c] sticky top-24">
                         <div className="flex items-baseline justify-between">
                             <div>
-                                <p className="text-xs text-[#9e9990]">Monthly Rent</p>
-                                <p className="font-mono text-2xl font-semibold text-[#f2f0ec] tabular-nums mt-0.5">
+                                <p className="text-xs text-[#c8c2b7]">Monthly Rent</p>
+                                <p className="font-mono text-2xl font-semibold text-[#f7f5f0] tabular-nums mt-0.5">
                                     {formatINR(room.rent)}
                                 </p>
                             </div>
                             <div className="text-right">
-                                <p className="text-xs text-[#9e9990]">Deposit</p>
+                                <p className="text-xs text-[#c8c2b7]">Deposit</p>
                                 <p className="font-mono text-lg font-semibold text-[#c96f4a] tabular-nums mt-0.5">
                                     {formatINR(room.deposit)}
                                 </p>
@@ -321,14 +321,14 @@ export default function RoomDetailsPage() {
 
                             <Link
                                 to={`/profile/create?roomId=${room._id}&city=${encodeURIComponent(room.city)}&locality=${encodeURIComponent(room.locality)}`}
-                                className="btn-secondary w-full py-3.5 rounded-xl text-sm flex items-center justify-center gap-2 border-[#2c2c28] text-[#e5e1d8] hover:bg-[#1f1f1c]"
+                                className="btn-secondary w-full py-3.5 rounded-xl text-sm flex items-center justify-center gap-2 border-[#33322c] text-[#e5e1d8] hover:bg-[#1f1f1c]"
                             >
                                 <Users className="w-4 h-4 text-[#c96f4a]" />
                                 Find Roommate
                             </Link>
                         </div>
 
-                        <p className="text-[11px] text-[#9e9990] text-center mt-3 leading-relaxed">
+                        <p className="text-xs text-[#c8c2b7] text-center mt-3 leading-relaxed">
                             Choosing <span className="text-[#c96f4a]">Find Roommate</span> links your
                             detailed lifestyle profile directly to this property so compatible people
                             can discover you and form a shared group.
@@ -336,19 +336,19 @@ export default function RoomDetailsPage() {
 
                         {owner && (
                             <div className="mt-6 pt-5 border-t border-[#262622] flex items-center gap-3">
-                                <div className="w-10 h-10 rounded-xl bg-[#2a2925] flex items-center justify-center font-bold text-sm text-[#f2f0ec]">
+                                <div className="w-10 h-10 rounded-xl bg-[#2a2925] flex items-center justify-center font-bold text-sm text-[#f7f5f0]">
                                     {getInitials(owner.name)}
                                 </div>
                                 <div className="min-w-0">
-                                    <p className="text-xs text-[#9e9990]">Listed by</p>
-                                    <p className="text-sm font-semibold text-[#f2f0ec] truncate">
+                                    <p className="text-xs text-[#c8c2b7]">Listed by</p>
+                                    <p className="text-sm font-semibold text-[#f7f5f0] truncate">
                                         {owner.name}
                                     </p>
                                 </div>
                             </div>
                         )}
 
-                        <div className="mt-5 p-3.5 rounded-xl bg-[#c96f4a]/10 border border-[#2c2c28] flex items-start gap-2.5 text-xs text-[#f2f0ec]">
+                        <div className="mt-5 p-3.5 rounded-xl bg-[#c96f4a]/10 border border-[#33322c] flex items-start gap-2.5 text-xs text-[#f7f5f0]">
                             <Sparkles className="w-4 h-4 text-[#c96f4a] shrink-0 mt-0.5" />
                             <span>
                                 Once you match with a roommate here, you get a shared Shopping List,
@@ -368,7 +368,7 @@ export default function RoomDetailsPage() {
             >
                 <form onSubmit={handleBook} className="space-y-4">
                     <div>
-                        <label className="text-xs font-medium text-[#c9c4bc] mb-1.5 block">
+                        <label className="text-xs font-semibold text-[#c9c4bc] mb-1.5 block">
                             Preferred Move-in Date
                         </label>
                         <input
@@ -380,7 +380,7 @@ export default function RoomDetailsPage() {
                         />
                     </div>
                     <div>
-                        <label className="text-xs font-medium text-[#c9c4bc] mb-1.5 block">
+                        <label className="text-xs font-semibold text-[#c9c4bc] mb-1.5 block">
                             Intro Message to Owner
                         </label>
                         <textarea

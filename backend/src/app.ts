@@ -11,6 +11,7 @@ import {
     shoppingRouter,
     reminderRouter
 } from "./routes/communityRouter.js";
+import expenseRouter from "./routes/expenseRouter.js";
 import { notFoundHandler, errorHandler } from "./middlewares/errorHandler.js";
 
 const app = express();
@@ -39,7 +40,9 @@ app.get("/", (_req, res) => {
             households: "/api/v1/households",
             shopping: "/api/v1/shopping",
             reminders: "/api/v1/reminders",
-            expenses: "Not yet mounted — to be implemented with Code0 (see SPLITWISE_API_CONTRACT.md)"
+            expenses: "/api/v1/households/:householdId/expenses",
+            balances: "/api/v1/households/:householdId/balances",
+            settlements: "/api/v1/households/:householdId/settlements"
         }
     });
 });
@@ -52,11 +55,7 @@ app.use("/api/v1/households", householdRouter);
 app.use("/api/v1/shopping", shoppingRouter);
 app.use("/api/v1/reminders", reminderRouter);
 
-// NOTE (Splitwise / Expense Splitting Module):
-// Intentionally left unimplemented on the backend so it can be built with Code0.
-// Mount your expense & settlement routes here once created:
-// app.use("/api/v1/expenses", expenseRouter);
-// app.use("/api/v1/settlements", settlementRouter);
+app.use("/api/v1", expenseRouter);
 
 app.use(notFoundHandler);
 app.use(errorHandler);
