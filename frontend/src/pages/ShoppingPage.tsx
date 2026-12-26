@@ -558,10 +558,6 @@ export default function ShoppingPage() {
                             </div>
                         )}
 
-                        <p className="text-[11px] text-[#9e9990]">
-                            Expenses are currently stored in the frontend Splitwise adapter (localStorage) — ready to connect to your Code0 backend.
-                        </p>
-
                         <div className="flex justify-end gap-2 pt-2">
                             <button
                                 type="button"
