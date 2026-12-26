@@ -29,22 +29,26 @@ export default function MainLayout() {
     const [unpaidCount, setUnpaidCount] = useState(0);
 
     const fetchBellData = async () => {
-        setUnpaidCount(getAllPendingUnpaidExpenses().length);
         if (!isAuthenticated) {
             setReminders([]);
+            setUnpaidCount(0);
             return;
         }
         try {
-            const { data } = await api.get("/reminders/my");
+            const [{ data }, unpaidExpenses] = await Promise.all([
+                api.get("/reminders/my"),
+                getAllPendingUnpaidExpenses()
+            ]);
             setReminders((data.data || []).filter((r: Reminder) => !r.completed));
-        } catch {
-            // Silent when offline
+            setUnpaidCount(unpaidExpenses.length);
+        } catch (error) {
+            console.error("Could not refresh household alerts", error);
         }
     };
 
     useEffect(() => {
         void fetchBellData();
-        const listener = () => setUnpaidCount(getAllPendingUnpaidExpenses().length);
+        const listener = () => void fetchBellData();
         window.addEventListener("roomsync:expenses-updated", listener);
         return () => window.removeEventListener("roomsync:expenses-updated", listener);
     }, [isAuthenticated, location.pathname]);

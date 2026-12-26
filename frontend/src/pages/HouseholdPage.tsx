@@ -16,7 +16,7 @@ import {
 } from "lucide-react";
 import { api, getErrorMessage } from "../services/api";
 import {
-    computeBalances,
+    getHouseholdBalances,
     getHouseholdExpenses
 } from "../services/expenseLocalService";
 import { useAuth } from "../context/AuthContext";
@@ -73,15 +73,15 @@ export default function HouseholdPage() {
 
     const loadDetails = async (household: Household) => {
         try {
-            const [shopRes, remRes, exps] = await Promise.all([
+            const [shopRes, remRes, exps, balances] = await Promise.all([
                 api.get(`/households/${household._id}/shopping`),
                 api.get(`/households/${household._id}/reminders`),
-                getHouseholdExpenses(household._id, household.members)
+                getHouseholdExpenses(household._id, household.members),
+                getHouseholdBalances(household._id)
             ]);
             setShopping(shopRes.data.data || []);
             setReminders(remRes.data.data || []);
             setPendingSplits(exps.filter((e) => e.status === "pending-split").length);
-            const balances = computeBalances(exps, household.members);
             const myId = user?.id || user?._id;
             const me = balances.find((b) => b.userId === myId);
             setNetBalance(me?.netBalance || 0);

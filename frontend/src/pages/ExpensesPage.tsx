@@ -8,16 +8,15 @@ import {
     Clock,
     CheckCircle2,
     Trash2,
-    Code2,
     ArrowRight,
     Loader2
 } from "lucide-react";
 import { api, getErrorMessage } from "../services/api";
 import {
-    computeBalances,
     convertPendingSplit,
     createExpense,
     deleteExpense,
+    getHouseholdBalances,
     getHouseholdExpenses
 } from "../services/expenseLocalService";
 import { useAuth } from "../context/AuthContext";
@@ -58,9 +57,12 @@ export default function ExpensesPage() {
     const getUserId = (u: User) => u.id || u._id || u.email;
 
     const refreshLocal = async (hh: Household) => {
-        const list = await getHouseholdExpenses(hh._id, hh.members);
+        const [list, householdBalances] = await Promise.all([
+            getHouseholdExpenses(hh._id, hh.members),
+            getHouseholdBalances(hh._id)
+        ]);
         setExpenses(list);
-        setBalances(computeBalances(list, hh.members));
+        setBalances(householdBalances);
     };
 
     useEffect(() => {
@@ -208,6 +210,22 @@ export default function ExpensesPage() {
               .filter((m) => selectedIds.includes(getUserId(m)))
               .reduce((acc, m) => acc + (Number(customAmounts[getUserId(m)]) || 0), 0)
         : 0;
+    const selectedParticipantIds = household
+        ? household.members
+              .filter((member) => selectedIds.includes(getUserId(member)))
+              .map(getUserId)
+        : [];
+    const participantCount = selectedParticipantIds.length;
+    const equalBaseCents =
+        participantCount > 0
+            ? Math.floor(Math.round((Number(amount) || 0) * 100) / participantCount)
+            : 0;
+    const equalRemainderCents =
+        participantCount > 0
+            ? Math.round((Number(amount) || 0) * 100) - equalBaseCents * participantCount
+            : 0;
+    const equalBaseShare = equalBaseCents / 100;
+    const equalRemainder = equalRemainderCents / 100;
 
     return (
         <PageTransition className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
@@ -220,12 +238,6 @@ export default function ExpensesPage() {
 
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
                 <div>
-                    <div className="inline-flex items-center gap-2 mb-2">
-                        <StatusBadge tone="amber">
-                            <Code2 className="w-3 h-3" />
-                            Frontend Adapter · Code0 Backend Slot
-                        </StatusBadge>
-                    </div>
                     <h1 className="text-2xl font-semibold text-[#f2f0ec] flex items-center gap-3">
                         <Wallet className="w-6 h-6 text-[#c96f4a]" />
                         Expense Dashboard
@@ -469,20 +481,6 @@ export default function ExpensesPage() {
                         </div>
                     )}
 
-                    {/* Clean API Contract Callout for Code0 */}
-                    <div className="glass rounded-xl p-4 border border-[#2c2c28] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-[#c9c4bc]">
-                        <div className="flex items-start gap-2.5">
-                            <Code2 className="w-4 h-4 text-[#c96f4a] shrink-0 mt-0.5" />
-                            <span>
-                                This Splitwise UI currently runs against{" "}
-                                <code className="text-[#e5e1d8] bg-white/5 px-1.5 py-0.5 rounded">
-                                    src/services/expenseLocalService.ts
-                                </code>{" "}
-                                (localStorage) so you can implement the MongoDB/Express Splitwise backend with{" "}
-                                <strong className="text-[#f2f0ec]">Code0</strong> and plug it straight in.
-                            </span>
-                        </div>
-                    </div>
                 </div>
             )}
 
@@ -549,33 +547,59 @@ export default function ExpensesPage() {
                         )}
 
                         {actionMode === "split-now" && (
-                            <div className="glass rounded-xl p-4 space-y-3 border border-[#2c2c28]">
-                                <div className="flex items-center justify-between">
-                                    <span className="text-xs font-semibold text-[#c9c4bc]">
-                                        Participants
-                                    </span>
-                                    <div className="flex gap-1 p-0.5 rounded-lg bg-[#22221f]">
+                            <div className="space-y-4 border-t border-[#2c2c28] pt-4">
+                                <div>
+                                    <h3 className="text-sm font-semibold text-[#f2f0ec]">
+                                        Choose who shares this expense
+                                    </h3>
+                                    <p className="mt-1 text-xs text-[#9e9990]">
+                                        Select participants first, then choose how to divide the total.
+                                    </p>
+                                </div>
+                                <section className="rounded-xl border border-[#33322c] bg-[#171715] p-3">
+                                    <p className="mb-2 text-[10px] font-bold uppercase tracking-wider text-[#9e9990]">
+                                        Split method
+                                    </p>
+                                    <div className="grid grid-cols-2 gap-2">
                                         {(["equal", "custom"] as const).map((m) => (
                                             <button
                                                 key={m}
                                                 type="button"
                                                 onClick={() => setSplitMode(m)}
-                                                className={`px-2.5 py-1 rounded-md text-[11px] font-medium ${
+                                                className={`rounded-lg border px-3 py-2 text-xs font-semibold ${
                                                     splitMode === m
-                                                        ? "bg-[#c96f4a] text-[#f2f0ec]"
-                                                        : "text-[#9e9990]"
+                                                        ? "border-[#c96f4a] bg-[#c96f4a]/15 text-[#f2f0ec]"
+                                                        : "border-transparent bg-[#22221f] text-[#c9c4bc]"
                                                 }`}
                                             >
-                                                {labelize(m)}
+                                                {m === "equal" ? "Equal split" : "Custom amounts"}
                                             </button>
                                         ))}
                                     </div>
-                                </div>
+                                    <p className="mt-2 text-xs text-[#9e9990]">
+                                        {splitMode === "equal"
+                                            ? "Everyone pays the same base share. Any extra cents are shown separately."
+                                            : "Enter each person’s share; assigned amounts must match the total."}
+                                    </p>
+                                </section>
+                                <section className="overflow-hidden rounded-xl border border-[#33322c]">
+                                    <div className="flex items-center justify-between bg-[#22221f] px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-[#9e9990]">
+                                        <span>Household member</span>
+                                        <span>{splitMode === "equal" ? "Share" : "Amount owed"}</span>
+                                    </div>
                                 {household.members.map((m) => {
                                     const mid = getUserId(m);
                                     const checked = selectedIds.includes(mid);
+                                    const receivesRemainder =
+                                        splitMode === "equal" &&
+                                        checked &&
+                                        equalRemainderCents > 0 &&
+                                        selectedParticipantIds[selectedParticipantIds.length - 1] === mid;
                                     return (
-                                        <div key={mid} className="flex items-center justify-between gap-2">
+                                        <div
+                                            key={mid}
+                                            className="flex items-center justify-between gap-3 border-t border-[#2a2a26] px-3 py-2.5"
+                                        >
                                             <label className="flex items-center gap-2 text-sm text-[#e5e1d8] cursor-pointer">
                                                 <input
                                                     type="checkbox"
@@ -595,6 +619,7 @@ export default function ExpensesPage() {
                                                 <input
                                                     type="number"
                                                     min={0}
+                                                    step="0.01"
                                                     value={customAmounts[mid] || ""}
                                                     onChange={(e) =>
                                                         setCustomAmounts((prev) => ({
@@ -602,28 +627,85 @@ export default function ExpensesPage() {
                                                             [mid]: e.target.value
                                                         }))
                                                     }
-                                                    className="input-dark w-24 py-1 text-right font-mono text-xs"
+                                                    aria-label={`${m.name}'s share`}
+                                                    placeholder="₹0.00"
+                                                    className="input-dark w-28 py-1.5 text-right font-mono text-xs"
                                                 />
-                                            ) : checked && Number(amount) > 0 ? (
-                                                <span className="font-mono text-xs text-[#c96f4a]">
-                                                    {formatINR(
-                                                        Number(amount) / Math.max(1, selectedIds.length)
+                                            ) : checked && splitMode === "equal" ? (
+                                                <span className="text-right">
+                                                    <span className="block font-mono text-xs font-semibold text-[#e5e1d8]">
+                                                        {formatINR(
+                                                            equalBaseShare +
+                                                                (receivesRemainder ? equalRemainder : 0)
+                                                        )}
+                                                    </span>
+                                                    {receivesRemainder && (
+                                                        <span className="block text-[10px] text-[#e09370]">
+                                                            includes +{formatINR(equalRemainder)}
+                                                        </span>
                                                     )}
                                                 </span>
                                             ) : null}
                                         </div>
                                     );
                                 })}
+                                </section>
+
+                                {splitMode === "equal" && Number(amount) > 0 && participantCount > 0 && (
+                                    <section className="rounded-xl border border-[#c96f4a]/35 bg-[#c96f4a]/[0.06] p-3">
+                                        <p className="text-[10px] font-bold uppercase tracking-wider text-[#e09370]">
+                                            Rounding remainder
+                                        </p>
+                                        {equalRemainderCents > 0 ? (
+                                            <p className="mt-1 text-xs text-[#e5e1d8]">
+                                                <strong className="font-mono text-[#f2f0ec]">
+                                                    +{formatINR(equalRemainder)}
+                                                </strong>{" "}
+                                                goes to{" "}
+                                                <strong className="text-[#f2f0ec]">
+                                                    {household.members.find(
+                                                        (member) =>
+                                                            getUserId(member) ===
+                                                            selectedParticipantIds[
+                                                                selectedParticipantIds.length - 1
+                                                            ]
+                                                    )?.name || "the last selected participant"}
+                                                </strong>
+                                                . Their final share is shown above.
+                                            </p>
+                                        ) : (
+                                            <p className="mt-1 text-xs text-[#9e9990]">
+                                                No extra cents; everyone pays the base share.
+                                            </p>
+                                        )}
+                                    </section>
+                                )}
+
                                 {splitMode === "custom" && Number(amount) > 0 && (
-                                    <p
-                                        className={`text-xs font-mono text-right pt-2 border-t border-[#262622] ${
+                                    <section
+                                        className={`rounded-xl border p-3 ${
                                             Math.abs(customSum - Number(amount)) <= 0.5
-                                                ? "text-[#8ac29d]"
-                                                : "text-[#e09370]"
+                                                ? "border-[#8ac29d]/30 bg-[#8ac29d]/[0.05]"
+                                                : "border-[#e09370]/30 bg-[#e09370]/[0.05]"
                                         }`}
                                     >
-                                        Allocated {formatINR(customSum)} / {formatINR(Number(amount))}
-                                    </p>
+                                        <p className="text-[10px] font-bold uppercase tracking-wider text-[#9e9990]">
+                                            Custom split remainder
+                                        </p>
+                                        <p
+                                            className={`mt-1 text-xs font-semibold ${
+                                                Math.abs(customSum - Number(amount)) <= 0.5
+                                                    ? "text-[#8ac29d]"
+                                                    : "text-[#e09370]"
+                                            }`}
+                                        >
+                                            {Math.abs(customSum - Number(amount)) <= 0.5
+                                                ? `Assigned ${formatINR(customSum)} — matches the total`
+                                                : customSum < Number(amount)
+                                                  ? `${formatINR(Number(amount) - customSum)} still needs to be assigned`
+                                                  : `${formatINR(customSum - Number(amount))} assigned over the total`}
+                                        </p>
+                                    </section>
                                 )}
                                 <div>
                                     <label className="text-[11px] text-[#9e9990] mb-1 block">

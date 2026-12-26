@@ -6,13 +6,11 @@ import {
     ArrowRight,
     Clock,
     RotateCcw,
-    Loader2,
-    Code2
+    Loader2
 } from "lucide-react";
 import { api, getErrorMessage } from "../services/api";
 import {
-    getHouseholdExpenses,
-    getSettlements,
+    getHouseholdSettlements,
     markShareReceived,
     markShareUnsettled
 } from "../services/expenseLocalService";
@@ -31,8 +29,7 @@ export default function SettlementsPage() {
     const [filter, setFilter] = useState<"all" | "pending" | "received">("all");
 
     const refresh = async (hh: Household) => {
-        const exps = await getHouseholdExpenses(hh._id, hh.members);
-        setSettlements(getSettlements(exps));
+        setSettlements(await getHouseholdSettlements(hh._id));
     };
 
     useEffect(() => {
@@ -86,10 +83,6 @@ export default function SettlementsPage() {
             </Link>
 
             <div className="mb-6">
-                <StatusBadge tone="amber">
-                    <Code2 className="w-3 h-3" />
-                    Frontend Adapter · Ready for Code0 Backend
-                </StatusBadge>
                 <h1 className="text-2xl font-semibold text-[#f2f0ec] mt-3">
                     Transparent Settlements Ledger
                 </h1>

@@ -103,6 +103,9 @@ export const createBooking = async (
 ) => {
     const room = await Room.findById(payload.roomId);
     if (!room) throw new AppError("Room not found", 404);
+    if (room.status === "occupied") {
+        throw new AppError("This property is already occupied", 409);
+    }
     if (room.owner.toString() === userId) {
         throw new AppError("You cannot book your own property", 400);
     }
@@ -155,9 +158,58 @@ export const updateBookingStatus = async (
     if (booking.owner.toString() !== ownerId) {
         throw new AppError("Only the property owner can respond to this booking", 403);
     }
-    booking.status = status;
-    await booking.save();
-    return booking.populate([
+    if (booking.status !== "pending") {
+        throw new AppError("This booking has already been decided", 409);
+    }
+
+    if (status === "approved") {
+        const room = await Room.findById(booking.room);
+        if (!room) throw new AppError("Room not found", 404);
+
+        const claimedBooking = await Booking.findOneAndUpdate(
+            { _id: booking._id, status: "pending" },
+            { $set: { status: "approved" } },
+            { new: true }
+        );
+        if (!claimedBooking) {
+            throw new AppError("This booking has already been decided", 409);
+        }
+
+        const occupiedRoom = await Room.findOneAndUpdate(
+            { _id: room._id, status: "available" },
+            { $set: { status: "occupied" } },
+            { new: true }
+        );
+        if (!occupiedRoom) {
+            await Booking.updateOne(
+                { _id: claimedBooking._id, status: "approved" },
+                { $set: { status: "pending" } }
+            );
+            throw new AppError("This property is already occupied", 409);
+        }
+
+        await Booking.updateMany(
+            {
+                room: room._id,
+                _id: { $ne: claimedBooking._id },
+                status: "pending"
+            },
+            { $set: { status: "rejected" } }
+        );
+    } else {
+        const decidedBooking = await Booking.findOneAndUpdate(
+            { _id: booking._id, status: "pending" },
+            { $set: { status } },
+            { new: true }
+        );
+        if (!decidedBooking) {
+            throw new AppError("This booking has already been decided", 409);
+        }
+    }
+
+    const updatedBooking = await Booking.findById(booking._id);
+    if (!updatedBooking) throw new AppError("Booking not found", 404);
+    return updatedBooking.populate([
         { path: "room", select: "title city locality rent images" },
         { path: "user", select: "name email" }
     ]);

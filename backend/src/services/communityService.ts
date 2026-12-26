@@ -2,6 +2,7 @@ import RoommateProfile from "../models/roommateProfile.js";
 import RoommateRequest from "../models/roommateRequest.js";
 import Household from "../models/household.js";
 import ShoppingItem from "../models/shoppingItem.js";
+import Expense from "../models/expense.js";
 import Reminder from "../models/reminder.js";
 import Room from "../models/rooms.js";
 import { AppError, escapeRegex } from "../utils/helpers.js";
@@ -298,6 +299,9 @@ export const markItemUnbought = async (itemId: string, userId: string) => {
     const item = await ShoppingItem.findById(itemId);
     if (!item) throw new AppError("Shopping item not found", 404);
     await assertMember(item.household.toString(), userId);
+    if (await Expense.exists({ sourceShoppingItem: item._id })) {
+        throw new AppError("Cannot undo a shopping item linked to an expense", 409);
+    }
 
     item.status = "pending";
     item.boughtBy = undefined;
