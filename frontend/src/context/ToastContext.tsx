@@ -49,7 +49,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                                     ? "border-[#5c9a72]/50"
                                     : t.kind === "error"
                                       ? "border-[#c05a5a]/50"
-                                      : "border-[#2c2c28]"
+                                      : "border-[#33322c]"
                             }`}
                         >
                             {t.kind === "success" && (
@@ -61,10 +61,10 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                             {t.kind === "info" && (
                                 <Info className="w-4 h-4 text-[#c96f4a] shrink-0 mt-0.5" />
                             )}
-                            <p className="text-xs text-[#f2f0ec] leading-snug flex-1">{t.message}</p>
+                            <p className="text-xs text-[#f7f5f0] leading-snug flex-1">{t.message}</p>
                             <button
                                 onClick={() => dismiss(t.id)}
-                                className="text-[#9e9990] hover:text-[#f2f0ec] transition"
+                                className="text-[#c8c2b7] hover:text-[#f7f5f0] transition"
                             >
                                 <X className="w-3.5 h-3.5" />
                             </button>

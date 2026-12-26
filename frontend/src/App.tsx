@@ -17,6 +17,7 @@ import HouseholdPage from "./pages/HouseholdPage";
 import ShoppingPage from "./pages/ShoppingPage";
 import ExpensesPage from "./pages/ExpensesPage";
 import SettlementsPage from "./pages/SettlementsPage";
+import RemindersPage from "./pages/RemindersPage";
 
 function AnimatedRoutes() {
     const location = useLocation();
@@ -37,6 +38,7 @@ function AnimatedRoutes() {
                     <Route path="/household/shopping" element={<ShoppingPage />} />
                     <Route path="/household/expenses" element={<ExpensesPage />} />
                     <Route path="/household/settlements" element={<SettlementsPage />} />
+                    <Route path="/household/reminders" element={<RemindersPage />} />
                     <Route path="*" element={<Navigate to="/" replace />} />
                 </Route>
             </Routes>

@@ -13,9 +13,9 @@ import {
 import { api, getErrorMessage } from "../services/api";
 import { useAuth } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
-import { computeCompatibility, formatINR, getInitials, labelize } from "../utils/format";
+import { formatINR, getInitials, labelize } from "../utils/format";
 import { AnimatedModal, PageTransition, StatusBadge } from "../components/ui/MotionPrimitives";
-import type { RoommateProfile } from "../types";
+import type { RoommateProfile, RoommateRequest } from "../types";
 
 export default function RoommatesPage() {
     const [params] = useSearchParams();
@@ -25,6 +25,7 @@ export default function RoommatesPage() {
 
     const [profiles, setProfiles] = useState<RoommateProfile[]>([]);
     const [myProfile, setMyProfile] = useState<RoommateProfile | null>(null);
+    const [requestStatusMap, setRequestStatusMap] = useState<Record<string, "sent" | "received" | "accepted">>({});
     const [loading, setLoading] = useState(true);
 
     const [city, setCity] = useState(params.get("city") || "");
@@ -51,14 +52,34 @@ export default function RoommatesPage() {
             if (smoking !== "all") query.smoking = smoking;
             if (gender !== "all") query.gender = gender;
 
-            const [listRes, meRes] = await Promise.all([
+            const [listRes, meRes, reqRes] = await Promise.all([
                 api.get("/profiles", { params: query }),
                 isAuthenticated
                     ? api.get("/profiles/me").catch(() => ({ data: { data: null } }))
-                    : Promise.resolve({ data: { data: null } })
+                    : Promise.resolve({ data: { data: null } }),
+                isAuthenticated
+                    ? api.get("/requests").catch(() => ({ data: { data: { incoming: [], outgoing: [] } } }))
+                    : Promise.resolve({ data: { data: { incoming: [], outgoing: [] } } })
             ]);
             setProfiles(listRes.data.data || []);
             setMyProfile(meRes.data.data || null);
+
+            const statusMap: Record<string, "sent" | "received" | "accepted"> = {};
+            const incoming: RoommateRequest[] = reqRes.data.data?.incoming || [];
+            const outgoing: RoommateRequest[] = reqRes.data.data?.outgoing || [];
+            for (const r of outgoing) {
+                const rid = r.receiver?._id || r.receiver?.id;
+                if (!rid) continue;
+                if (r.status === "accepted") statusMap[rid] = "accepted";
+                else if (r.status === "pending") statusMap[rid] = "sent";
+            }
+            for (const r of incoming) {
+                const sid = r.sender?._id || r.sender?.id;
+                if (!sid) continue;
+                if (r.status === "accepted") statusMap[sid] = "accepted";
+                else if (r.status === "pending") statusMap[sid] = "received";
+            }
+            setRequestStatusMap(statusMap);
         } catch (err) {
             toast(getErrorMessage(err, "Failed to load roommate profiles"), "error");
         } finally {
@@ -88,11 +109,13 @@ export default function RoommatesPage() {
         if (!requestTarget) return;
         setSending(true);
         try {
+            const targetUserId = requestTarget.user._id || requestTarget.user.id;
             await api.post("/requests", {
-                receiverId: requestTarget.user._id || requestTarget.user.id,
+                receiverId: targetUserId,
                 roomId: requestTarget.room?._id || roomIdFilter || null,
                 message: requestMessage
             });
+            setRequestStatusMap((prev) => ({ ...prev, [targetUserId]: "sent" }));
             toast(`Request sent to ${requestTarget.name}. They can now view your profile.`, "success");
             setRequestTarget(null);
             setRequestMessage("");
@@ -115,10 +138,7 @@ export default function RoommatesPage() {
         <PageTransition className="max-w-6xl mx-auto px-4 sm:px-6 py-8">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
                 <div>
-                    <h1 className="text-2xl font-semibold text-[#f2f0ec]">Roommates</h1>
-                    <p className="text-xs text-[#9e9990] mt-1">
-                        Compare habits, background, and budget. Both users can view each other&apos;s profile when a request is sent.
-                    </p>
+                    <h1 className="text-2xl font-bold text-[#f7f5f0]">Roommates</h1>
                 </div>
                 <Link
                     to="/profile/create"
@@ -130,7 +150,7 @@ export default function RoommatesPage() {
             </div>
 
             {isAuthenticated && !loading && !myProfile && (
-                <div className="mb-5 bg-[#181817] border border-[#c96f4a]/40 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="mb-5 bg-[#1a1a18] border border-[#c96f4a]/40 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div className="flex items-start gap-2.5">
                         <AlertCircle className="w-4 h-4 text-[#c96f4a] shrink-0 mt-0.5" />
                         <p className="text-xs text-[#e5e1d8]">
@@ -147,7 +167,7 @@ export default function RoommatesPage() {
             )}
 
             {/* Filters */}
-            <div className="bg-[#181817] rounded-xl p-3 border border-[#2c2c28] mb-6 grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+            <div className="glass-strong p-4 mb-6 grid grid-cols-2 sm:grid-cols-5 gap-2.5">
                 <input
                     value={city}
                     onChange={(e) => setCity(e.target.value)}
@@ -200,8 +220,8 @@ export default function RoommatesPage() {
             </div>
 
             {roomIdFilter && (
-                <div className="mb-5 flex items-center justify-between bg-[#181817] rounded-xl px-4 py-2.5 border border-[#2c2c28] text-xs">
-                    <span className="text-[#f2f0ec]">Filtered to the selected property</span>
+                <div className="mb-5 flex items-center justify-between bg-[#1a1a18] rounded-xl px-4 py-2.5 border border-[#33322c] text-xs">
+                    <span className="text-[#f7f5f0]">Filtered to the selected property</span>
                     <button
                         onClick={() => setRoomIdFilter("")}
                         className="text-[#c96f4a] hover:text-[#e09370]"
@@ -216,10 +236,10 @@ export default function RoommatesPage() {
                     <Loader2 className="w-6 h-6 animate-spin text-[#c96f4a] mx-auto" />
                 </div>
             ) : profiles.length === 0 ? (
-                <div className="bg-[#181817] rounded-xl p-10 text-center border border-[#2c2c28]">
-                    <Users className="w-8 h-8 text-[#6e6a63] mx-auto mb-2" />
-                    <h3 className="text-sm font-semibold text-[#f2f0ec]">No roommate profiles found</h3>
-                    <p className="text-xs text-[#9e9990] mt-1">
+                <div className="glass-strong p-10 text-center">
+                    <Users className="w-8 h-8 text-[#969085] mx-auto mb-2" />
+                    <h3 className="text-sm font-semibold text-[#f7f5f0]">No roommate profiles found</h3>
+                    <p className="text-xs text-[#c8c2b7] mt-1">
                         Create your profile so people looking in this area can discover you.
                     </p>
                     <Link to="/profile/create" className="btn-primary inline-flex mt-4 px-4 py-2 rounded-lg text-xs">
@@ -232,44 +252,40 @@ export default function RoommatesPage() {
                         const isSelf =
                             !!currentUserId &&
                             (profile.user?._id === currentUserId || profile.user?.id === currentUserId);
-                        const match = computeCompatibility(myProfile, profile);
 
                         return (
                             <div
                                 key={profile._id}
-                                className="bg-[#181817] border border-[#2c2c28] hover:border-[#42413b] rounded-xl p-5 flex flex-col transition"
+                                className="glass-card p-5 flex flex-col transition"
                             >
-                                <div className="flex items-start justify-between gap-3">
-                                    <div className="flex items-center gap-3 min-w-0">
-                                        <div className="w-10 h-10 rounded-lg bg-[#252420] border border-[#35342f] flex items-center justify-center font-semibold text-xs text-[#c96f4a] shrink-0">
-                                            {getInitials(profile.name)}
-                                        </div>
-                                        <div className="min-w-0">
-                                            <h3 className="text-sm font-semibold text-[#f2f0ec] truncate">
-                                                {profile.name}, {profile.age}
-                                            </h3>
-                                            <p className="text-xs text-[#9e9990] flex items-center gap-1 truncate">
-                                                <MapPin className="w-3 h-3 text-[#c96f4a] shrink-0" />
-                                                {profile.locality}, {profile.city}
-                                            </p>
-                                        </div>
+                                <div className="flex items-start gap-3">
+                                    <div className="w-10 h-10 rounded-lg bg-[#252420] border border-[#35342f] flex items-center justify-center font-semibold text-xs text-[#c96f4a] shrink-0">
+                                        {getInitials(profile.name)}
                                     </div>
-                                    <StatusBadge tone="slate">{match.score}%</StatusBadge>
+                                    <div className="min-w-0">
+                                        <h3 className="text-sm font-semibold text-[#f7f5f0] truncate">
+                                            {profile.name}, {profile.age}
+                                        </h3>
+                                        <p className="text-xs text-[#c8c2b7] flex items-center gap-1 truncate">
+                                            <MapPin className="w-3 h-3 text-[#c96f4a] shrink-0" />
+                                            {profile.locality}, {profile.city}
+                                        </p>
+                                    </div>
                                 </div>
 
                                 <div className="mt-3.5 space-y-1 text-xs text-[#c9c4bc]">
                                     <p className="truncate">
-                                        <span className="text-[#8a857c]">Work:</span> {profile.profession} at {profile.organization}
+                                        <span className="text-[#b3ada2]">Work:</span> {profile.profession} at {profile.organization}
                                     </p>
                                     <p className="truncate">
-                                        <span className="text-[#8a857c]">Education:</span> {profile.education}
+                                        <span className="text-[#b3ada2]">Education:</span> {profile.education}
                                     </p>
                                 </div>
 
                                 {profile.room && (
                                     <Link
                                         to={`/rooms/${profile.room._id}`}
-                                        className="mt-3 px-2.5 py-1.5 rounded-lg bg-[#141413] border border-[#2c2c28] text-[11px] text-[#c96f4a] hover:border-[#42413b] truncate block"
+                                        className="mt-3 px-2.5 py-1.5 rounded-lg bg-[#141413] border border-[#33322c] text-xs text-[#c96f4a] hover:border-[#42413b] truncate block"
                                     >
                                         Room: {profile.room.title}
                                     </Link>
@@ -283,35 +299,74 @@ export default function RoommatesPage() {
                                 </div>
 
                                 <div className="mt-3.5 pt-3 border-t border-[#262622] flex items-center justify-between text-xs">
-                                    <span className="text-[#8a857c]">Budget</span>
-                                    <span className="font-mono text-[#f2f0ec] tabular-nums">
+                                    <span className="text-[#b3ada2]">Budget</span>
+                                    <span className="font-mono text-[#f7f5f0] tabular-nums">
                                         {formatINR(profile.rentBudgetMin)} – {formatINR(profile.rentBudgetMax)}
                                     </span>
                                 </div>
 
                                 <div className="mt-auto pt-4 flex gap-2">
-                                    <button
-                                        onClick={() => setCompareProfile(profile)}
-                                        className="btn-secondary flex-1 py-2 rounded-lg text-xs inline-flex items-center justify-center gap-1.5"
-                                    >
-                                        <GitCompare className="w-3.5 h-3.5" />
-                                        Compare
-                                    </button>
                                     {isSelf ? (
                                         <Link
                                             to="/profile/create"
-                                            className="btn-primary flex-1 py-2 rounded-lg text-xs inline-flex items-center justify-center"
+                                            className="btn-primary w-full py-2 rounded-lg text-xs inline-flex items-center justify-center"
                                         >
                                             Edit profile
                                         </Link>
                                     ) : (
-                                        <button
-                                            onClick={() => handleRequestClick(profile)}
-                                            className="btn-primary flex-1 py-2 rounded-lg text-xs inline-flex items-center justify-center gap-1.5"
-                                        >
-                                            <Send className="w-3.5 h-3.5" />
-                                            Request
-                                        </button>
+                                        <>
+                                            <button
+                                                onClick={() => setCompareProfile(profile)}
+                                                className="btn-secondary flex-1 py-2 rounded-lg text-xs inline-flex items-center justify-center gap-1.5"
+                                            >
+                                                <GitCompare className="w-3.5 h-3.5" />
+                                                Compare
+                                            </button>
+                                            {(() => {
+                                                const otherId = profile.user?._id || profile.user?.id || "";
+                                                const reqStatus = requestStatusMap[otherId];
+                                                if (reqStatus === "accepted") {
+                                                    return (
+                                                        <button
+                                                            disabled
+                                                            className="flex-1 py-2 rounded-lg text-xs font-semibold inline-flex items-center justify-center gap-1.5 bg-[#5c9a72]/15 border border-[#5c9a72]/40 text-[#8ac29d] cursor-not-allowed"
+                                                        >
+                                                            <CheckCircle2 className="w-3.5 h-3.5" />
+                                                            Connected
+                                                        </button>
+                                                    );
+                                                }
+                                                if (reqStatus === "sent") {
+                                                    return (
+                                                        <button
+                                                            disabled
+                                                            className="flex-1 py-2 rounded-lg text-xs font-semibold inline-flex items-center justify-center gap-1.5 bg-[#232320] border border-[#33322c] text-[#c8c2b7] cursor-not-allowed"
+                                                        >
+                                                            Request sent
+                                                        </button>
+                                                    );
+                                                }
+                                                if (reqStatus === "received") {
+                                                    return (
+                                                        <Link
+                                                            to="/requests"
+                                                            className="btn-primary flex-1 py-2 rounded-lg text-xs inline-flex items-center justify-center"
+                                                        >
+                                                            Respond
+                                                        </Link>
+                                                    );
+                                                }
+                                                return (
+                                                    <button
+                                                        onClick={() => handleRequestClick(profile)}
+                                                        className="btn-primary flex-1 py-2 rounded-lg text-xs inline-flex items-center justify-center gap-1.5"
+                                                    >
+                                                        <Send className="w-3.5 h-3.5" />
+                                                        Request
+                                                    </button>
+                                                );
+                                            })()}
+                                        </>
                                     )}
                                 </div>
                             </div>
@@ -357,7 +412,7 @@ export default function RoommatesPage() {
             >
                 {compareProfile && (
                     <div className="space-y-3">
-                        <div className="grid grid-cols-3 gap-2 text-[11px] font-medium text-[#8a857c] pb-2 border-b border-[#2c2c28]">
+                        <div className="grid grid-cols-3 gap-2 text-xs font-semibold text-[#b3ada2] pb-2 border-b border-[#33322c]">
                             <span>Field</span>
                             <span>You</span>
                             <span className="text-[#c96f4a]">{compareProfile.name}</span>
@@ -380,9 +435,9 @@ export default function RoommatesPage() {
                             const same = myProfile && row.mine.toLowerCase() === row.them.toLowerCase();
                             return (
                                 <div key={row.label} className="grid grid-cols-3 gap-2 text-xs py-1.5 border-b border-[#252521] items-center">
-                                    <span className="text-[#8a857c]">{row.label}</span>
+                                    <span className="text-[#b3ada2]">{row.label}</span>
                                     <span className="text-[#d6d2c9]">{row.mine}</span>
-                                    <span className="text-[#f2f0ec] flex items-center gap-1">
+                                    <span className="text-[#f7f5f0] flex items-center gap-1">
                                         {row.them}
                                         {same && <CheckCircle2 className="w-3 h-3 text-[#8ac29d] shrink-0" />}
                                     </span>
@@ -391,7 +446,7 @@ export default function RoommatesPage() {
                         })}
                         {compareProfile.bio && (
                             <p className="text-xs text-[#b5b0a7] pt-2">
-                                <span className="text-[#8a857c] font-medium">Bio: </span>
+                                <span className="text-[#b3ada2] font-medium">Bio: </span>
                                 {compareProfile.bio}
                             </p>
                         )}

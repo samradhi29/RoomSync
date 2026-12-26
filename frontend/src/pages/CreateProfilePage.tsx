@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { Loader2, Sparkles, UserCheck, Building2, HeartHandshake } from "lucide-react";
+import { Loader2, UserCheck, Building2, HeartHandshake } from "lucide-react";
 import { api, getErrorMessage } from "../services/api";
 import { useAuth } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
@@ -139,23 +139,14 @@ export default function CreateProfilePage() {
 
     return (
         <PageTransition className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-            <div className="mb-8">
-                <div className="inline-flex items-center gap-1.5 text-xs font-medium text-[#c96f4a] mb-2">
-                    <Sparkles className="w-3.5 h-3.5" />
-                    Roommate Profile
-                </div>
-                <h1 className="text-2xl font-semibold text-[#f2f0ec]">
-                    Build your <span className="text-gradient">compatibility profile</span>
-                </h1>
-                <p className="text-[#9e9990] mt-1.5 text-sm">
-                    Link your profile to a property or locality so compatible roommates can compare habits and connect.
-                </p>
+            <div className="mb-6">
+                <h1 className="text-2xl font-bold text-[#f7f5f0]">Roommate Profile</h1>
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-6">
                 {/* Linked Property */}
-                <div className="glass-strong rounded-xl p-6 border border-[#2c2c28] space-y-4">
-                    <h2 className="text-base font-bold text-[#f2f0ec] flex items-center gap-2">
+                <div className="glass-strong rounded-2xl p-6 border border-[#33322c] space-y-4">
+                    <h2 className="text-base font-bold text-[#f7f5f0] flex items-center gap-2">
                         <Building2 className="w-4 h-4 text-[#c96f4a]" />
                         Linked Property & Location
                     </h2>
@@ -209,8 +200,8 @@ export default function CreateProfilePage() {
                 </div>
 
                 {/* Personal & Background */}
-                <div className="glass-strong rounded-xl p-6 border border-[#2c2c28] space-y-4">
-                    <h2 className="text-base font-bold text-[#f2f0ec] flex items-center gap-2">
+                <div className="glass-strong rounded-2xl p-6 border border-[#33322c] space-y-4">
+                    <h2 className="text-base font-bold text-[#f7f5f0] flex items-center gap-2">
                         <UserCheck className="w-4 h-4 text-[#c96f4a]" />
                         Personal & Background Details
                     </h2>
@@ -316,8 +307,8 @@ export default function CreateProfilePage() {
                 </div>
 
                 {/* Lifestyle & Habits */}
-                <div className="glass-strong rounded-xl p-6 border border-[#2c2c28] space-y-4">
-                    <h2 className="text-base font-bold text-[#f2f0ec] flex items-center gap-2">
+                <div className="glass-strong rounded-2xl p-6 border border-[#33322c] space-y-4">
+                    <h2 className="text-base font-bold text-[#f7f5f0] flex items-center gap-2">
                         <HeartHandshake className="w-4 h-4 text-[#8ac29d]" />
                         Lifestyle, Habits & Budget
                     </h2>
