@@ -27,8 +27,8 @@ const populateExpense = (expense: InstanceType<typeof Expense>) =>
 
 const makeShares = (input: ShareInput[], total: number, payerId: string, memberIds: Set<string>) => {
     const sum = input.reduce((value, share) => value + share.amount, 0);
-    if (Math.abs(sum - total) > 0.5) {
-        throw new AppError("Shares must add up to the total within ₹0.50", 400);
+    if (Math.abs(sum - total) > 0.01) {
+        throw new AppError("Shares must add up to the exact total amount", 400);
     }
     if (!memberIds.has(payerId)) throw new AppError("The payer must be a household member", 400);
     const seen = new Set<string>();

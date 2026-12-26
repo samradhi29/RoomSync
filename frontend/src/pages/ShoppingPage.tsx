@@ -144,7 +144,7 @@ export default function ShoppingPage() {
                     (acc, m) => acc + (Number(customAmounts[getUserId(m)]) || 0),
                     0
                 );
-                if (Math.abs(sum - cost) > 0.5) {
+                if (Math.abs(sum - cost) > 0.01) {
                     toast(`Custom amounts (${formatINR(sum)}) must equal total (${formatINR(cost)})`, "error");
                     return;
                 }
@@ -165,7 +165,7 @@ export default function ShoppingPage() {
             });
             setItems((prev) => prev.map((it) => (it._id === buyTarget._id ? data.data : it)));
 
-            // Push into frontend-only Splitwise adapter!
+            // Create the linked expense via API
             if (splitChoice === "split-now" || splitChoice === "split-later") {
                 await createExpense({
                     householdId: household._id,
@@ -190,7 +190,7 @@ export default function ShoppingPage() {
 
             toast(
                 splitChoice === "split-now"
-                    ? "Marked bought & split with group (local Splitwise state)!"
+                    ? "Marked bought & split with group!"
                     : splitChoice === "split-later"
                       ? "Marked bought & saved to your Split Later queue!"
                       : "Marked as bought!",
@@ -250,7 +250,7 @@ export default function ShoppingPage() {
                         to={`/household/expenses?id=${household._id}`}
                         className="btn-secondary px-4 py-2.5 rounded-xl text-xs flex items-center gap-1.5"
                     >
-                        <Wallet className="w-4 h-4 text-[#c96f4a]" /> Open Splitwise Dashboard
+                        <Wallet className="w-4 h-4 text-[#c96f4a]" /> Expenses
                     </Link>
                 )}
             </div>

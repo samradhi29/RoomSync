@@ -316,6 +316,9 @@ export const deleteShoppingItem = async (itemId: string, userId: string) => {
     const item = await ShoppingItem.findById(itemId);
     if (!item) throw new AppError("Shopping item not found", 404);
     await assertMember(item.household.toString(), userId);
+    if (await Expense.exists({ sourceShoppingItem: item._id })) {
+        throw new AppError("Cannot delete a shopping item linked to an expense", 409);
+    }
     await item.deleteOne();
     return { deleted: true };
 };

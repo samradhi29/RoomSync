@@ -11,11 +11,11 @@ const sharesMatchTotal = (
     ctx: z.RefinementCtx
 ) => {
     const sum = shares.reduce((amount, share) => amount + share.amount, 0);
-    if (Math.abs(sum - total) > 0.5) {
+    if (Math.abs(sum - total) > 0.01) {
         ctx.addIssue({
             code: "custom",
             path: ["shares"],
-            message: "Shares must add up to the total within ₹0.50"
+            message: "Shares must add up to the exact total amount"
         });
     }
 };

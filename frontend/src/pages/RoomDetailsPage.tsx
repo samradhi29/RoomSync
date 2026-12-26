@@ -351,8 +351,8 @@ export default function RoomDetailsPage() {
                         <div className="mt-5 p-3.5 rounded-xl bg-[#c96f4a]/10 border border-[#2c2c28] flex items-start gap-2.5 text-xs text-[#f2f0ec]">
                             <Sparkles className="w-4 h-4 text-[#c96f4a] shrink-0 mt-0.5" />
                             <span>
-                                Once you match with a roommate here, you get a shared Shopping List,
-                                Splitwise-style Expense Dashboard & Reminders automatically.
+                                Once you match with a roommate here, you get a shared Shopping List
+                                & Expense Dashboard automatically.
                             </span>
                         </div>
                     </div>
