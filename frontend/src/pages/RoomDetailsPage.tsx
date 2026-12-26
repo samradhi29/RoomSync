@@ -122,7 +122,7 @@ export default function RoomDetailsPage() {
                             key={activeImg}
                             initial={{ opacity: 0.4, scale: 0.99 }}
                             animate={{ opacity: 1, scale: 1 }}
-                            className="relative h-72 sm:h-96 rounded-xl overflow-hidden border border-[#33322c]"
+                            className="relative h-72 sm:h-96 rounded-2xl overflow-hidden border border-[#33322c]"
                         >
                             <img
                                 src={images[activeImg]}
@@ -145,7 +145,7 @@ export default function RoomDetailsPage() {
                                     <button
                                         key={img}
                                         onClick={() => setActiveImg(i)}
-                                        className={`h-20 w-28 shrink-0 rounded-xl overflow-hidden border-2 transition ${
+                                        className={`h-20 w-28 shrink-0 rounded-2xl overflow-hidden border-2 transition ${
                                             i === activeImg
                                                 ? "border-[#c96f4a] scale-[1.02]"
                                                 : "border-transparent opacity-60 hover:opacity-100"
@@ -159,7 +159,7 @@ export default function RoomDetailsPage() {
                     </div>
 
                     {/* Details Card */}
-                    <div className="glass-strong rounded-xl p-6 sm:p-8 border border-[#33322c]">
+                    <div className="glass-strong rounded-2xl p-6 sm:p-8 border border-[#33322c]">
                         <h1 className="text-xl sm:text-2xl font-semibold text-[#f7f5f0]">{room.title}</h1>
                         <div className="flex items-center gap-2 text-[#c9c4bc] text-sm mt-2">
                             <MapPin className="w-4 h-4 text-[#c96f4a]" />
@@ -218,7 +218,7 @@ export default function RoomDetailsPage() {
                     </div>
 
                     {/* Map Pin Location */}
-                    <div className="glass-strong rounded-xl p-6 border border-[#33322c]">
+                    <div className="glass-strong rounded-2xl p-6 border border-[#33322c]">
                         <h3 className="text-lg font-bold text-[#f7f5f0] mb-3 flex items-center gap-2">
                             <MapPin className="w-5 h-5 text-[#c96f4a]" />
                             Map Location
@@ -232,7 +232,7 @@ export default function RoomDetailsPage() {
                     </div>
 
                     {/* People looking for roommates here */}
-                    <div className="glass-strong rounded-xl p-6 border border-[#33322c]">
+                    <div className="glass-strong rounded-2xl p-6 border border-[#33322c]">
                         <div className="flex items-center justify-between gap-3 mb-4">
                             <div>
                                 <h3 className="text-lg font-bold text-[#f7f5f0]">
@@ -250,7 +250,7 @@ export default function RoomDetailsPage() {
                             </Link>
                         </div>
                         {profiles.length === 0 ? (
-                            <div className="glass rounded-xl p-5 text-sm text-[#c8c2b7] flex items-center justify-between gap-4">
+                            <div className="glass rounded-2xl p-5 text-sm text-[#c8c2b7] flex items-center justify-between gap-4">
                                 <span>Be the first to link your roommate profile to this space!</span>
                                 <Link
                                     to={`/profile/create?roomId=${room._id}&city=${encodeURIComponent(room.city)}&locality=${encodeURIComponent(room.locality)}`}
@@ -287,7 +287,7 @@ export default function RoomDetailsPage() {
 
                 {/* Sticky Action Sidebar */}
                 <div className="space-y-5">
-                    <div className="glass-strong rounded-xl p-6 border border-[#33322c] sticky top-24">
+                    <div className="glass-strong rounded-2xl p-6 border border-[#33322c] sticky top-24">
                         <div className="flex items-baseline justify-between">
                             <div>
                                 <p className="text-xs text-[#c8c2b7]">Monthly Rent</p>

@@ -121,7 +121,7 @@ export default function AddRoomPage() {
 
             <form onSubmit={handleSubmit} className="space-y-6">
                 {/* Listing Type & Basics */}
-                <div className="glass-strong rounded-xl p-6 border border-[#33322c] space-y-5">
+                <div className="glass-strong rounded-2xl p-6 border border-[#33322c] space-y-5">
                     <h2 className="text-lg font-bold text-[#f7f5f0]">Property Basics</h2>
 
                     <div className="grid grid-cols-2 gap-3">
@@ -279,7 +279,7 @@ export default function AddRoomPage() {
                 </div>
 
                 {/* Location & Map Pin */}
-                <div className="glass-strong rounded-xl p-6 border border-[#33322c] space-y-4">
+                <div className="glass-strong rounded-2xl p-6 border border-[#33322c] space-y-4">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                         <h2 className="text-lg font-bold text-[#f7f5f0] flex items-center gap-2">
                             <MapPin className="w-5 h-5 text-[#c96f4a]" />
@@ -347,7 +347,7 @@ export default function AddRoomPage() {
                 </div>
 
                 {/* Amenities & Photos */}
-                <div className="glass-strong rounded-xl p-6 border border-[#33322c] space-y-5">
+                <div className="glass-strong rounded-2xl p-6 border border-[#33322c] space-y-5">
                     <div>
                         <h2 className="text-lg font-bold text-[#f7f5f0] mb-3">Facilities & Amenities</h2>
                         <div className="flex flex-wrap gap-2">
@@ -393,7 +393,7 @@ export default function AddRoomPage() {
                         </div>
                         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4">
                             {images.map((url, idx) => (
-                                <div key={`${url}-${idx}`} className="relative h-24 rounded-xl overflow-hidden border border-[#33322c] group">
+                                <div key={`${url}-${idx}`} className="relative h-24 rounded-2xl overflow-hidden border border-[#33322c] group">
                                     <img src={url} alt="" className="w-full h-full object-cover" />
                                     <button
                                         type="button"

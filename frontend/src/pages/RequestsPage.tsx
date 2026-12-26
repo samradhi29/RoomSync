@@ -73,7 +73,7 @@ export default function RequestsPage() {
     if (!isAuthenticated) {
         return (
             <PageTransition className="max-w-md mx-auto px-4 py-16 text-center">
-                <div className="bg-[#1a1a18] rounded-xl p-8 border border-[#33322c]">
+                <div className="glass-strong p-8">
                     <Inbox className="w-8 h-8 text-[#c96f4a] mx-auto mb-3" />
                     <h2 className="text-lg font-semibold text-[#f7f5f0]">Sign in to view requests</h2>
                     <p className="text-xs text-[#c8c2b7] mt-1">
@@ -153,7 +153,7 @@ export default function RequestsPage() {
                             Incoming ({incoming.length})
                         </h2>
                         {incoming.length === 0 ? (
-                            <div className="bg-[#1a1a18] border border-[#33322c] rounded-xl p-5 text-xs text-[#c8c2b7]">
+                            <div className="glass-card p-5 text-xs text-[#c8c2b7]">
                                 No incoming requests.
                             </div>
                         ) : (
@@ -161,7 +161,7 @@ export default function RequestsPage() {
                                 {incoming.map((req) => (
                                     <div
                                         key={req._id}
-                                        className="bg-[#1a1a18] border border-[#33322c] rounded-xl p-4 flex flex-col sm:flex-row sm:items-start justify-between gap-4"
+                                        className="glass-card p-4 flex flex-col sm:flex-row sm:items-start justify-between gap-4"
                                     >
                                         <div className="flex items-start gap-3 min-w-0">
                                             <div className="w-9 h-9 rounded-lg bg-[#252420] border border-[#35342f] flex items-center justify-center text-xs font-semibold text-[#c96f4a] shrink-0">
@@ -238,7 +238,7 @@ export default function RequestsPage() {
                             Sent ({outgoing.length})
                         </h2>
                         {outgoing.length === 0 ? (
-                            <div className="bg-[#1a1a18] border border-[#33322c] rounded-xl p-5 text-xs text-[#c8c2b7]">
+                            <div className="glass-card p-5 text-xs text-[#c8c2b7]">
                                 You haven&apos;t sent any requests yet.
                             </div>
                         ) : (
@@ -246,7 +246,7 @@ export default function RequestsPage() {
                                 {outgoing.map((req) => (
                                     <div
                                         key={req._id}
-                                        className="bg-[#1a1a18] border border-[#33322c] rounded-xl p-4 flex flex-col sm:flex-row sm:items-start justify-between gap-4"
+                                        className="glass-card p-4 flex flex-col sm:flex-row sm:items-start justify-between gap-4"
                                     >
                                         <div className="min-w-0">
                                             <div className="flex items-center gap-2 flex-wrap">
@@ -298,7 +298,7 @@ export default function RequestsPage() {
                             Received on my listings ({receivedBookings.length})
                         </h2>
                         {receivedBookings.length === 0 ? (
-                            <div className="bg-[#1a1a18] border border-[#33322c] rounded-xl p-5 text-xs text-[#c8c2b7]">
+                            <div className="glass-card p-5 text-xs text-[#c8c2b7]">
                                 No bookings received yet.
                             </div>
                         ) : (
@@ -306,7 +306,7 @@ export default function RequestsPage() {
                                 {receivedBookings.map((b) => (
                                     <div
                                         key={b._id}
-                                        className="bg-[#1a1a18] border border-[#33322c] rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                                        className="glass-card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
                                     >
                                         <div>
                                             <div className="flex items-center gap-2">
@@ -351,7 +351,7 @@ export default function RequestsPage() {
                             My booking requests ({sentBookings.length})
                         </h2>
                         {sentBookings.length === 0 ? (
-                            <div className="bg-[#1a1a18] border border-[#33322c] rounded-xl p-5 text-xs text-[#c8c2b7]">
+                            <div className="glass-card p-5 text-xs text-[#c8c2b7]">
                                 No bookings submitted yet.
                             </div>
                         ) : (
@@ -359,7 +359,7 @@ export default function RequestsPage() {
                                 {sentBookings.map((b) => (
                                     <div
                                         key={b._id}
-                                        className="bg-[#1a1a18] border border-[#33322c] rounded-xl p-4 flex items-center justify-between gap-4"
+                                        className="glass-card p-4 flex items-center justify-between gap-4"
                                     >
                                         <div>
                                             <p className="text-sm font-medium text-[#f7f5f0]">{b.room?.title}</p>

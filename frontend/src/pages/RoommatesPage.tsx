@@ -167,7 +167,7 @@ export default function RoommatesPage() {
             )}
 
             {/* Filters */}
-            <div className="bg-[#1a1a18] rounded-xl p-3 border border-[#33322c] mb-6 grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+            <div className="glass-strong p-4 mb-6 grid grid-cols-2 sm:grid-cols-5 gap-2.5">
                 <input
                     value={city}
                     onChange={(e) => setCity(e.target.value)}
@@ -236,7 +236,7 @@ export default function RoommatesPage() {
                     <Loader2 className="w-6 h-6 animate-spin text-[#c96f4a] mx-auto" />
                 </div>
             ) : profiles.length === 0 ? (
-                <div className="bg-[#1a1a18] rounded-xl p-10 text-center border border-[#33322c]">
+                <div className="glass-strong p-10 text-center">
                     <Users className="w-8 h-8 text-[#969085] mx-auto mb-2" />
                     <h3 className="text-sm font-semibold text-[#f7f5f0]">No roommate profiles found</h3>
                     <p className="text-xs text-[#c8c2b7] mt-1">
@@ -256,7 +256,7 @@ export default function RoommatesPage() {
                         return (
                             <div
                                 key={profile._id}
-                                className="bg-[#1a1a18] border border-[#33322c] hover:border-[#42413b] rounded-xl p-5 flex flex-col transition"
+                                className="glass-card p-5 flex flex-col transition"
                             >
                                 <div className="flex items-start gap-3">
                                     <div className="w-10 h-10 rounded-lg bg-[#252420] border border-[#35342f] flex items-center justify-center font-semibold text-xs text-[#c96f4a] shrink-0">

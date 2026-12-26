@@ -34,7 +34,7 @@ export default function LoginPage() {
 
     return (
         <PageTransition className="max-w-md mx-auto px-4 py-20">
-            <div className="bg-[#1a1a18] rounded-2xl p-8 border border-[#33322c]">
+            <div className="glass-strong p-8">
                 <h1 className="text-2xl font-bold text-[#f7f5f0] mb-6">Sign in</h1>
 
                 {error && (

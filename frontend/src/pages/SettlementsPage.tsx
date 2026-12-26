@@ -108,7 +108,7 @@ export default function SettlementsPage() {
             ) : (
                 <div className="space-y-6">
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div className="glass-card rounded-xl p-5">
+                        <div className="glass-card rounded-2xl p-5">
                             <p className="text-xs text-[#c8c2b7] flex items-center gap-1.5">
                                 <Clock className="w-3.5 h-3.5 text-[#c96f4a]" />
                                 Total Pending Settlements
@@ -117,7 +117,7 @@ export default function SettlementsPage() {
                                 {formatINR(pendingTotal)}
                             </p>
                         </div>
-                        <div className="glass-card rounded-xl p-5">
+                        <div className="glass-card rounded-2xl p-5">
                             <p className="text-xs text-[#c8c2b7] flex items-center gap-1.5">
                                 <CheckCircle2 className="w-3.5 h-3.5 text-[#8ac29d]" />
                                 Total Settled & Received
@@ -153,7 +153,7 @@ export default function SettlementsPage() {
                             {visible.map((s) => (
                                 <div
                                     key={s.id}
-                                    className={`glass-card rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${
+                                    className={`glass-card rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${
                                         s.status === "received" ? "border-[#5c9a72]/30" : ""
                                     }`}
                                 >

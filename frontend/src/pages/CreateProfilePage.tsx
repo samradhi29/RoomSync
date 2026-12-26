@@ -145,7 +145,7 @@ export default function CreateProfilePage() {
 
             <form onSubmit={handleSubmit} className="space-y-6">
                 {/* Linked Property */}
-                <div className="glass-strong rounded-xl p-6 border border-[#33322c] space-y-4">
+                <div className="glass-strong rounded-2xl p-6 border border-[#33322c] space-y-4">
                     <h2 className="text-base font-bold text-[#f7f5f0] flex items-center gap-2">
                         <Building2 className="w-4 h-4 text-[#c96f4a]" />
                         Linked Property & Location
@@ -200,7 +200,7 @@ export default function CreateProfilePage() {
                 </div>
 
                 {/* Personal & Background */}
-                <div className="glass-strong rounded-xl p-6 border border-[#33322c] space-y-4">
+                <div className="glass-strong rounded-2xl p-6 border border-[#33322c] space-y-4">
                     <h2 className="text-base font-bold text-[#f7f5f0] flex items-center gap-2">
                         <UserCheck className="w-4 h-4 text-[#c96f4a]" />
                         Personal & Background Details
@@ -307,7 +307,7 @@ export default function CreateProfilePage() {
                 </div>
 
                 {/* Lifestyle & Habits */}
-                <div className="glass-strong rounded-xl p-6 border border-[#33322c] space-y-4">
+                <div className="glass-strong rounded-2xl p-6 border border-[#33322c] space-y-4">
                     <h2 className="text-base font-bold text-[#f7f5f0] flex items-center gap-2">
                         <HeartHandshake className="w-4 h-4 text-[#8ac29d]" />
                         Lifestyle, Habits & Budget

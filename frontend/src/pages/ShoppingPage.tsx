@@ -277,7 +277,7 @@ export default function ShoppingPage() {
                     {/* Quick Add Bar */}
                     <form
                         onSubmit={handleAdd}
-                        className="glass-strong rounded-xl p-5 border border-[#33322c] grid grid-cols-1 sm:grid-cols-12 gap-3"
+                        className="glass-strong rounded-2xl p-5 border border-[#33322c] grid grid-cols-1 sm:grid-cols-12 gap-3"
                     >
                         <input
                             required
@@ -380,7 +380,7 @@ export default function ShoppingPage() {
                             Already Purchased ({bought.length})
                         </h2>
                         {bought.length === 0 ? (
-                            <div className="glass rounded-xl p-6 text-sm text-[#c8c2b7]">
+                            <div className="glass rounded-2xl p-6 text-sm text-[#c8c2b7]">
                                 Items marked as bought appear here so no one buys them twice.
                             </div>
                         ) : (

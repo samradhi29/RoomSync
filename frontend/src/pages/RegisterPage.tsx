@@ -33,7 +33,7 @@ export default function RegisterPage() {
 
     return (
         <PageTransition className="max-w-sm mx-auto px-4 py-16">
-            <div className="bg-[#1a1a18] rounded-xl p-6 border border-[#33322c]">
+            <div className="glass-strong p-7">
                 <h1 className="text-2xl font-bold text-[#f7f5f0] mb-6">Create account</h1>
 
                 {error && (

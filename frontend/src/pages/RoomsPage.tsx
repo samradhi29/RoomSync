@@ -207,7 +207,7 @@ export default function RoomsPage() {
             </div>
 
             {error && (
-                <div className="mb-6 glass rounded-xl p-5 border border-[#c96f4a]/40 text-sm text-[#e5e1d8]">
+                <div className="mb-6 glass rounded-2xl p-5 border border-[#c96f4a]/40 text-sm text-[#e5e1d8]">
                     {error}
                 </div>
             )}
@@ -251,7 +251,7 @@ export default function RoomsPage() {
                             initial={{ opacity: 0, y: 18 }}
                             animate={{ opacity: 1, y: 0 }}
                             transition={{ duration: 0.35, delay: Math.min(idx * 0.05, 0.3) }}
-                            className="glass-card rounded-xl overflow-hidden flex flex-col group"
+                            className="glass-card rounded-2xl overflow-hidden flex flex-col group"
                         >
                             <Link to={`/rooms/${room._id}`} className="relative h-52 overflow-hidden bg-[#20201e]">
                                 <img

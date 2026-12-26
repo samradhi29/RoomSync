@@ -1,16 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { motion } from "framer-motion";
-import {
-    Wallet,
-    ArrowLeft,
-    Plus,
-    Clock,
-    CheckCircle2,
-    Trash2,
-    ArrowRight,
-    Loader2
-} from "lucide-react";
+import { ArrowLeft, Plus, Trash2, Check, ArrowRight, Loader2 } from "lucide-react";
 import { api, getErrorMessage } from "../services/api";
 import {
     convertPendingSplit,
@@ -22,7 +12,7 @@ import {
 import { useAuth } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
 import { formatDate, formatINR, getInitials, labelize } from "../utils/format";
-import { AnimatedModal, PageTransition, StatusBadge } from "../components/ui/MotionPrimitives";
+import { AnimatedModal, PageTransition } from "../components/ui/MotionPrimitives";
 import type {
     ExpenseRecord,
     ExpenseSplitShare,
@@ -40,15 +30,15 @@ export default function ExpensesPage() {
     const [expenses, setExpenses] = useState<ExpenseRecord[]>([]);
     const [balances, setBalances] = useState<MemberBalance[]>([]);
     const [loading, setLoading] = useState(true);
-    const [tab, setTab] = useState<"all" | "pending-split">("all");
+    const [tab, setTab] = useState<"expenses" | "pending">("expenses");
 
-    // Add / Split modal state
+    // Simple Add / Split modal
     const [modalOpen, setModalOpen] = useState(false);
     const [convertingItem, setConvertingItem] = useState<ExpenseRecord | null>(null);
     const [title, setTitle] = useState("");
     const [category, setCategory] = useState<ExpenseRecord["category"]>("groceries");
     const [amount, setAmount] = useState("");
-    const [actionMode, setActionMode] = useState<"split-now" | "split-later">("split-now");
+    const [whenToSplit, setWhenToSplit] = useState<"now" | "later">("now");
     const [splitMode, setSplitMode] = useState<"equal" | "custom">("equal");
     const [selectedIds, setSelectedIds] = useState<string[]>([]);
     const [customAmounts, setCustomAmounts] = useState<Record<string, string>>({});
@@ -57,13 +47,13 @@ export default function ExpensesPage() {
     const getUserId = (u: User) => u.id || u._id || u.email;
     const currentUserId = user?.id || user?._id;
 
-    const refreshExpenses = async (hh: Household) => {
-        const [list, householdBalances] = await Promise.all([
+    const refresh = async (hh: Household) => {
+        const [list, bal] = await Promise.all([
             getHouseholdExpenses(hh._id, hh.members),
             getHouseholdBalances(hh._id)
         ]);
         setExpenses(list);
-        setBalances(householdBalances);
+        setBalances(bal);
     };
 
     useEffect(() => {
@@ -77,10 +67,10 @@ export default function ExpensesPage() {
                 setHousehold(picked);
                 if (picked) {
                     setSelectedIds(picked.members.map(getUserId));
-                    await refreshExpenses(picked);
+                    await refresh(picked);
                 }
             } catch (err) {
-                toast(getErrorMessage(err, "Could not load household"), "error");
+                toast(getErrorMessage(err, "Could not load expenses"), "error");
             } finally {
                 setLoading(false);
             }
@@ -88,12 +78,12 @@ export default function ExpensesPage() {
         void load();
     }, []);
 
-    const openAddModal = () => {
+    const openAdd = () => {
         setConvertingItem(null);
         setTitle("");
         setAmount("");
         setCategory("groceries");
-        setActionMode("split-now");
+        setWhenToSplit("now");
         setSplitMode("equal");
         setDueDate("");
         if (household) setSelectedIds(household.members.map(getUserId));
@@ -101,18 +91,20 @@ export default function ExpensesPage() {
         setModalOpen(true);
     };
 
-    const openConvertModal = (item: ExpenseRecord) => {
+    const openConvert = (item: ExpenseRecord) => {
         setConvertingItem(item);
         setTitle(item.title);
         setAmount(String(item.totalAmount));
         setCategory(item.category);
-        setActionMode("split-now");
+        setWhenToSplit("now");
         setSplitMode("equal");
+        setDueDate("");
         if (household) {
             const ids = household.members.map(getUserId);
             setSelectedIds(ids);
             const init: Record<string, string> = {};
-            ids.forEach((id) => (init[id] = (item.totalAmount / Math.max(1, ids.length)).toFixed(2)));
+            const each = (item.totalAmount / Math.max(1, ids.length)).toFixed(2);
+            ids.forEach((id) => (init[id] = each));
             setCustomAmounts(init);
         }
         setModalOpen(true);
@@ -122,24 +114,24 @@ export default function ExpensesPage() {
         if (!household) return null;
         const selected = household.members.filter((m) => selectedIds.includes(getUserId(m)));
         if (selected.length === 0) {
-            toast("Select at least one roommate", "error");
+            toast("Pick at least one person to split with", "error");
             return null;
         }
         if (splitMode === "equal") {
-            const per = Math.floor((total / selected.length) * 100) / 100;
+            const base = Math.floor((total / selected.length) * 100) / 100;
             return selected.map((m, idx) => ({
                 userId: getUserId(m),
                 userName: m.name,
                 amount:
                     idx === selected.length - 1
-                        ? Number((total - per * (selected.length - 1)).toFixed(2))
-                        : per,
+                        ? Number((total - base * (selected.length - 1)).toFixed(2))
+                        : base,
                 settled: getUserId(m) === payerId
             }));
         }
         const sum = selected.reduce((acc, m) => acc + (Number(customAmounts[getUserId(m)]) || 0), 0);
         if (Math.abs(sum - total) > 0.5) {
-            toast(`Custom split (${formatINR(sum)}) must equal total (${formatINR(total)})`, "error");
+            toast(`Assigned ${formatINR(sum)} — must equal ${formatINR(total)}`, "error");
             return null;
         }
         return selected.map((m) => ({
@@ -155,20 +147,19 @@ export default function ExpensesPage() {
         if (!household || !user) return;
         const total = Number(amount);
         if (!total || total <= 0) {
-            toast("Enter a valid expense amount", "error");
+            toast("Enter a valid amount", "error");
             return;
         }
-
         try {
             if (convertingItem) {
                 const shares = buildShares(total, convertingItem.paidById);
                 if (!shares) return;
                 await convertPendingSplit(convertingItem.id, splitMode, shares, dueDate || undefined);
-                toast("Pending item split across selected roommates!", "success");
+                toast("Expense split", "success");
             } else {
                 const myId = getUserId(user);
                 let shares: ExpenseSplitShare[] = [];
-                if (actionMode === "split-now") {
+                if (whenToSplit === "now") {
                     const built = buildShares(total, myId);
                     if (!built) return;
                     shares = built;
@@ -181,20 +172,14 @@ export default function ExpensesPage() {
                     paidById: myId,
                     paidByName: user.name,
                     splitMode,
-                    status: actionMode === "split-now" ? "split" : "pending-split",
+                    status: whenToSplit === "now" ? "split" : "pending-split",
                     shares,
                     dueDate: dueDate || undefined
                 });
-                toast(
-                    actionMode === "split-now"
-                        ? "Expense added & split!"
-                        : "Saved in your Split Later queue!",
-                    "success"
-                );
+                toast(whenToSplit === "now" ? "Added & split" : "Saved to Split Later", "success");
             }
-
             setModalOpen(false);
-            await refreshExpenses(household);
+            await refresh(household);
         } catch (err) {
             toast(getErrorMessage(err, "Could not save expense"), "error");
         }
@@ -204,8 +189,8 @@ export default function ExpensesPage() {
         if (!household) return;
         try {
             await deleteExpense(id);
-            await refreshExpenses(household);
-            toast("Expense removed", "info");
+            await refresh(household);
+            toast("Expense deleted", "info");
         } catch (err) {
             toast(getErrorMessage(err, "Could not delete expense"), "error");
         }
@@ -213,40 +198,38 @@ export default function ExpensesPage() {
 
     const splitExpenses = expenses.filter((e) => e.status === "split");
     const pendingSplits = expenses.filter((e) => e.status === "pending-split");
-    const totalGroupSpend = splitExpenses.reduce((acc, e) => acc + e.totalAmount, 0);
-    const customSum = household
+    const myBalance = balances.find((b) => b.userId === currentUserId);
+
+    const numericTotal = Number(amount) || 0;
+    const assignedSum = household
         ? household.members
               .filter((m) => selectedIds.includes(getUserId(m)))
               .reduce((acc, m) => acc + (Number(customAmounts[getUserId(m)]) || 0), 0)
         : 0;
+    const leftToAssign = Number((numericTotal - assignedSum).toFixed(2));
 
     return (
-        <PageTransition className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        <PageTransition className="max-w-5xl mx-auto px-4 sm:px-6 py-10">
             <Link
                 to="/household"
-                className="inline-flex items-center gap-2 text-sm text-[#c8c2b7] hover:text-[#f7f5f0] mb-6 transition"
+                className="link-underline text-sm font-semibold text-[#c2bbb0] hover:text-[#f7f4ee] mb-6"
             >
-                <ArrowLeft className="w-4 h-4" /> Back to Household Hub
+                <ArrowLeft className="w-4 h-4" /> Household
             </Link>
 
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
-                <div>
-                    <h1 className="text-2xl font-bold text-[#f7f5f0] flex items-center gap-2.5">
-                        <Wallet className="w-6 h-6 text-[#c96f4a]" />
-                        Expenses
-                    </h1>
-                </div>
-                <div className="flex gap-2.5 flex-wrap">
+            <div className="flex flex-wrap items-end justify-between gap-4 mt-4 mb-8 pb-4 border-b border-[rgba(247,245,240,0.08)]">
+                <h1 className="text-2xl font-bold text-[#f7f4ee] heading-rule">Split Expenses</h1>
+                <div className="flex items-center gap-4">
                     <Link
                         to={household ? `/household/settlements?id=${household._id}` : "/household/settlements"}
-                        className="btn-secondary px-4 py-2.5 rounded-xl text-sm flex items-center gap-1.5"
+                        className="link-underline text-sm font-semibold text-[#c96f4a]"
                     >
-                        Settlements Ledger <ArrowRight className="w-4 h-4" />
+                        Settlements <ArrowRight className="w-3.5 h-3.5" />
                     </Link>
                     <button
-                        onClick={openAddModal}
+                        onClick={openAdd}
                         disabled={!household}
-                        className="btn-primary px-5 py-2.5 rounded-xl text-sm flex items-center gap-2 disabled:opacity-50"
+                        className="btn-primary px-5 py-2.5 text-sm inline-flex items-center gap-1.5 disabled:opacity-50"
                     >
                         <Plus className="w-4 h-4" /> Add Expense
                     </button>
@@ -258,371 +241,393 @@ export default function ExpensesPage() {
                     <Loader2 className="w-6 h-6 animate-spin text-[#c96f4a] mx-auto" />
                 </div>
             ) : !household ? (
-                <div className="glass-strong rounded-xl p-10 text-center text-[#c8c2b7]">
-                    Create or join a household first to manage shared expenses.
+                <div className="glass-strong p-10 text-center text-sm text-[#c2bbb0]">
+                    Join or create a household first.
                 </div>
             ) : (
-                <div className="space-y-8">
-                    {/* Member Balances Grid */}
-                    <section>
-                        <div className="flex items-center justify-between mb-3">
-                            <h2 className="text-sm font-semibold uppercase tracking-wider text-[#c8c2b7]">
-                                Member Balances
-                            </h2>
-                            <span className="text-xs text-[#c8c2b7]">
-                                Total Group Spend:{" "}
-                                <span className="font-mono font-semibold text-[#f7f5f0]">
-                                    {formatINR(totalGroupSpend)}
-                                </span>
-                            </span>
+                <div className="space-y-10">
+                    {/* Clear 3-number personal summary — plain English */}
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
+                        <div className="glass-card p-5">
+                            <p className="text-xs font-semibold text-[#c2bbb0]">You Paid</p>
+                            <p className="font-mono text-2xl font-bold text-[#f7f4ee] tabular-nums mt-1">
+                                {formatINR(myBalance?.totalPaid || 0)}
+                            </p>
                         </div>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                            {balances.map((b, idx) => (
-                                <motion.div
-                                    key={b.userId}
-                                    initial={{ opacity: 0, y: 14 }}
-                                    animate={{ opacity: 1, y: 0 }}
-                                    transition={{ delay: idx * 0.05 }}
-                                    className="glass-card rounded-xl p-5"
-                                >
-                                    <div className="flex items-center justify-between mb-4">
-                                        <div className="flex items-center gap-2.5">
-                                            <div className="w-10 h-10 rounded-xl bg-[#c96f4a] flex items-center justify-center text-xs font-bold text-[#f7f5f0]">
-                                                {getInitials(b.userName)}
-                                            </div>
-                                            <div>
-                                                <p className="font-semibold text-[#f7f5f0] text-sm">
-                                                    {b.userName}
-                                                </p>
-                                                <p className="text-xs text-[#c8c2b7]">
-                                                    Paid {formatINR(b.totalPaid)}
-                                                </p>
-                                            </div>
-                                        </div>
-                                        <div className="text-right">
-                                            <p className="text-xs uppercase tracking-wider text-[#c8c2b7]">
-                                                Net Balance
-                                            </p>
-                                            <p
-                                                className={`font-mono font-bold text-lg tabular-nums ${
-                                                    b.netBalance > 0
-                                                        ? "text-[#8ac29d]"
-                                                        : b.netBalance < 0
-                                                          ? "text-[#e08b8b]"
-                                                          : "text-[#c9c4bc]"
-                                                }`}
-                                            >
-                                                {b.netBalance > 0
-                                                    ? `+${formatINR(b.netBalance)}`
-                                                    : formatINR(b.netBalance)}
-                                            </p>
-                                        </div>
-                                    </div>
-                                    <div className="grid grid-cols-2 gap-2 text-xs pt-3 border-t border-[#262622]">
-                                        <div className="glass rounded-xl p-2.5">
-                                            <span className="text-[#c8c2b7] block">To Receive</span>
-                                            <span className="font-mono font-semibold text-[#8ac29d]">
-                                                {formatINR(b.toReceive)}
-                                            </span>
-                                        </div>
-                                        <div className="glass rounded-xl p-2.5">
-                                            <span className="text-[#c8c2b7] block">Owes</span>
-                                            <span className="font-mono font-semibold text-[#e08b8b]">
-                                                {formatINR(b.toPay)}
-                                            </span>
-                                        </div>
-                                    </div>
-                                </motion.div>
-                            ))}
+                        <div className="glass-card p-5">
+                            <p className="text-xs font-semibold text-[#c2bbb0]">You Get Back</p>
+                            <p className="font-mono text-2xl font-bold text-[#98cfa9] tabular-nums mt-1">
+                                {formatINR(myBalance?.toReceive || 0)}
+                            </p>
                         </div>
-                    </section>
-
-                    {/* Tabs */}
-                    <div className="flex gap-2 p-1 rounded-xl bg-[#1f1f1c] border border-[#262622] w-fit">
-                        <button
-                            onClick={() => setTab("all")}
-                            className={`px-4 py-2 rounded-xl text-sm font-medium transition ${
-                                tab === "all"
-                                    ? "bg-[#262622] text-[#f7f5f0] border border-[#c96f4a]/40"
-                                    : "text-[#c8c2b7] hover:text-[#f7f5f0]"
-                            }`}
-                        >
-                            Split Expenses ({splitExpenses.length})
-                        </button>
-                        <button
-                            onClick={() => setTab("pending-split")}
-                            className={`px-4 py-2 rounded-xl text-sm font-medium flex items-center gap-1.5 transition ${
-                                tab === "pending-split"
-                                    ? "bg-[#c96f4a]/18 text-[#f7f5f0] border border-[#c96f4a]/40"
-                                    : "text-[#c8c2b7] hover:text-[#f7f5f0]"
-                            }`}
-                        >
-                            <Clock className="w-4 h-4" />
-                            Split Later Queue ({pendingSplits.length})
-                        </button>
+                        <div className="glass-card p-5">
+                            <p className="text-xs font-semibold text-[#c2bbb0]">You Owe</p>
+                            <p className="font-mono text-2xl font-bold text-[#eba0a0] tabular-nums mt-1">
+                                {formatINR(myBalance?.toPay || 0)}
+                            </p>
+                        </div>
                     </div>
 
-                    {/* Expense Lists */}
-                    {tab === "all" ? (
-                        <div className="space-y-3">
-                            {splitExpenses.length === 0 ? (
-                                <div className="glass rounded-xl p-8 text-center text-sm text-[#c8c2b7]">
-                                    No split expenses yet. Click &ldquo;Add Expense&rdquo; or mark a shopping item bought.
+                    {/* Clean Tabs with terracotta underline */}
+                    <div>
+                        <div className="flex items-center gap-8 border-b border-[rgba(247,245,240,0.08)] mb-5">
+                            <button
+                                onClick={() => setTab("expenses")}
+                                className={`relative pb-3 text-sm font-semibold transition-colors ${
+                                    tab === "expenses" ? "text-[#f7f4ee]" : "text-[#c2bbb0] hover:text-[#f7f4ee]"
+                                }`}
+                            >
+                                All Expenses ({splitExpenses.length})
+                                {tab === "expenses" && (
+                                    <span className="absolute left-0 right-0 -bottom-[1px] h-[2px] rounded-full bg-[#c96f4a]" />
+                                )}
+                            </button>
+                            <button
+                                onClick={() => setTab("pending")}
+                                className={`relative pb-3 text-sm font-semibold transition-colors ${
+                                    tab === "pending" ? "text-[#f7f4ee]" : "text-[#c2bbb0] hover:text-[#f7f4ee]"
+                                }`}
+                            >
+                                Split Later ({pendingSplits.length})
+                                {tab === "pending" && (
+                                    <span className="absolute left-0 right-0 -bottom-[1px] h-[2px] rounded-full bg-[#c96f4a]" />
+                                )}
+                            </button>
+                        </div>
+
+                        {tab === "expenses" ? (
+                            splitExpenses.length === 0 ? (
+                                <div className="glass-strong p-10 text-center text-sm text-[#c2bbb0]">
+                                    No split expenses yet. Click <strong>Add Expense</strong> to start.
                                 </div>
                             ) : (
-                                splitExpenses.map((exp) => (
-                                    <div key={exp.id} className="glass-card rounded-xl p-5">
-                                        <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
-                                            <div>
-                                                <div className="flex items-center gap-2 flex-wrap">
-                                                    <h3 className="font-bold text-[#f7f5f0]">{exp.title}</h3>
-                                                    <StatusBadge tone="violet">
-                                                        {labelize(exp.category)}
-                                                    </StatusBadge>
-                                                    <StatusBadge tone="cyan">
-                                                        {labelize(exp.splitMode)} split
-                                                    </StatusBadge>
+                                <div className="divide-y divide-[rgba(247,245,240,0.08)] border-t border-b border-[rgba(247,245,240,0.08)]">
+                                    {splitExpenses.map((exp) => (
+                                        <div
+                                            key={exp.id}
+                                            className="py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                                        >
+                                            <div className="min-w-0">
+                                                <div className="flex items-center gap-2.5 flex-wrap">
+                                                    <h3 className="text-base font-bold text-[#f7f4ee]">
+                                                        {exp.title}
+                                                    </h3>
+                                                    <span className="text-xs font-semibold text-[#c2bbb0]">
+                                                        · {labelize(exp.category)}
+                                                    </span>
                                                 </div>
-                                                <p className="text-xs text-[#c8c2b7] mt-1">
+                                                <p className="text-xs text-[#c2bbb0] mt-1">
                                                     Paid by{" "}
-                                                    <span className="text-[#e5e1d8] font-medium">
+                                                    <span className="text-[#f7f4ee] font-semibold">
                                                         {exp.paidByName}
                                                     </span>{" "}
-                                                    · {formatDate(exp.createdAt)}
-                                                    {exp.dueDate ? ` · Due ${formatDate(exp.dueDate)}` : ""}
+                                                    on {formatDate(exp.createdAt)}
                                                 </p>
-                                            </div>
-                                            <div className="flex items-center gap-3">
-                                                <span className="font-mono text-xl font-bold text-[#f7f5f0] tabular-nums">
-                                                    {formatINR(exp.totalAmount)}
-                                                </span>
-                                                {currentUserId === exp.paidById && (
-                                                    <button
-                                                        onClick={() => handleDelete(exp.id)}
-                                                        className="p-2 rounded-lg text-[#9c968b] hover:text-[#e08b8b] hover:bg-[#c05a5a]/10 transition"
-                                                    >
-                                                        <Trash2 className="w-4 h-4" />
-                                                    </button>
-                                                )}
-                                            </div>
-                                        </div>
 
-                                        <div className="flex flex-wrap gap-2 mt-4 pt-3 border-t border-[#252521]">
-                                            {exp.shares.map((s) => (
-                                                <span
-                                                    key={s.userId}
-                                                    className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs border ${
-                                                        s.settled
-                                                            ? "bg-[#5c9a72]/10 border-[#5c9a72]/30 text-[#8ac29d]"
-                                                            : "bg-[#c05a5a]/10 border-[#c05a5a]/30 text-[#e08b8b]"
-                                                    }`}
+                                                {/* Plain-English share summary */}
+                                                <div className="flex flex-wrap gap-x-4 gap-y-1 mt-2.5 text-xs font-semibold">
+                                                    {exp.shares
+                                                        .filter((s) => s.userId !== exp.paidById)
+                                                        .map((s) => (
+                                                            <span
+                                                                key={s.userId}
+                                                                className={
+                                                                    s.settled
+                                                                        ? "text-[#98cfa9] inline-flex items-center gap-1"
+                                                                        : "text-[#eba0a0]"
+                                                                }
+                                                            >
+                                                                {s.settled && <Check className="w-3.5 h-3.5" />}
+                                                                {s.userName.split(" ")[0]}{" "}
+                                                                {s.settled ? "paid" : "owes"}{" "}
+                                                                {formatINR(s.amount)}
+                                                            </span>
+                                                        ))}
+                                                </div>
+                                            </div>
+
+                                            <div className="flex items-center gap-4 shrink-0">
+                                                <div className="text-right">
+                                                    <p className="font-mono text-lg font-bold text-[#f7f4ee] tabular-nums">
+                                                        {formatINR(exp.totalAmount)}
+                                                    </p>
+                                                    <p className="text-xs text-[#b3ada2] capitalize">
+                                                        {exp.splitMode} split
+                                                    </p>
+                                                </div>
+                                                <button
+                                                    onClick={() => handleDelete(exp.id)}
+                                                    className="p-2 rounded-lg text-[#9c968b] hover:text-[#eba0a0] hover:bg-[#c05a5a]/12 transition"
+                                                    aria-label="Delete expense"
                                                 >
-                                                    {s.settled && <CheckCircle2 className="w-3 h-3" />}
-                                                    {s.userName.split(" ")[0]}:{" "}
-                                                    <span className="font-mono font-semibold">
-                                                        {formatINR(s.amount)}
-                                                    </span>
-                                                </span>
-                                            ))}
+                                                    <Trash2 className="w-4 h-4" />
+                                                </button>
+                                            </div>
                                         </div>
-                                    </div>
-                                ))
-                            )}
-                        </div>
-                    ) : (
-                        <div className="space-y-3">
-                            {pendingSplits.length === 0 ? (
-                                <div className="glass rounded-xl p-8 text-center text-sm text-[#c8c2b7]">
-                                    Your Split Later queue is empty!
+                                    ))}
                                 </div>
-                            ) : (
-                                pendingSplits.map((exp) => (
+                            )
+                        ) : pendingSplits.length === 0 ? (
+                            <div className="glass-strong p-10 text-center text-sm text-[#c2bbb0]">
+                                Nothing waiting to be split.
+                            </div>
+                        ) : (
+                            <div className="divide-y divide-[rgba(247,245,240,0.08)] border-t border-b border-[rgba(247,245,240,0.08)]">
+                                {pendingSplits.map((exp) => (
                                     <div
                                         key={exp.id}
-                                        className="glass-card rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-[#c96f4a]/35"
+                                        className="py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
                                     >
                                         <div>
-                                            <div className="flex items-center gap-2">
-                                                <h3 className="font-bold text-[#f7f5f0]">{exp.title}</h3>
-                                                <StatusBadge tone="amber">Pending Split</StatusBadge>
-                                            </div>
-                                            <p className="text-xs text-[#c8c2b7] mt-1">
-                                                Paid by {exp.paidByName} · {exp.notes || "Saved via Split Later"}
+                                            <h3 className="text-base font-bold text-[#f7f4ee]">{exp.title}</h3>
+                                            <p className="text-xs text-[#c2bbb0] mt-1">
+                                                Paid by <strong className="text-[#f7f4ee]">{exp.paidByName}</strong> · Saved for later
                                             </p>
                                         </div>
                                         <div className="flex items-center gap-3 shrink-0">
-                                            <span className="font-mono text-lg font-bold text-[#e09370] tabular-nums">
+                                            <span className="font-mono text-lg font-bold text-[#f7f4ee] tabular-nums">
                                                 {formatINR(exp.totalAmount)}
                                             </span>
-                                            {currentUserId === exp.paidById && (
-                                                <>
-                                                    <button
-                                                        onClick={() => openConvertModal(exp)}
-                                                        className="btn-primary px-4 py-2 rounded-xl text-xs"
-                                                    >
-                                                        Split Now
-                                                    </button>
-                                                    <button
-                                                        onClick={() => handleDelete(exp.id)}
-                                                        className="p-2 rounded-lg text-[#9c968b] hover:text-[#e08b8b]"
-                                                    >
-                                                        <Trash2 className="w-4 h-4" />
-                                                    </button>
-                                                </>
-                                            )}
+                                            <button
+                                                onClick={() => openConvert(exp)}
+                                                className="btn-primary px-4 py-2 text-xs"
+                                            >
+                                                Split Now
+                                            </button>
+                                            <button
+                                                onClick={() => handleDelete(exp.id)}
+                                                className="p-2 rounded-lg text-[#9c968b] hover:text-[#eba0a0] transition"
+                                            >
+                                                <Trash2 className="w-4 h-4" />
+                                            </button>
                                         </div>
                                     </div>
-                                ))
-                            )}
-                        </div>
-                    )}
+                                ))}
+                            </div>
+                        )}
+                    </div>
 
+                    {/* Simple Member Balances — open list */}
+                    <section>
+                        <h2 className="text-lg font-bold text-[#f7f4ee] heading-rule mb-5">
+                            Group Balances
+                        </h2>
+                        <div className="divide-y divide-[rgba(247,245,240,0.08)] border-t border-b border-[rgba(247,245,240,0.08)]">
+                            {balances.map((b) => (
+                                <div
+                                    key={b.userId}
+                                    className="py-4 flex items-center justify-between gap-4"
+                                >
+                                    <div className="flex items-center gap-3">
+                                        <span className="w-9 h-9 rounded-full bg-[#24231f] text-xs font-bold text-[#c96f4a] flex items-center justify-center">
+                                            {getInitials(b.userName)}
+                                        </span>
+                                        <div>
+                                            <p className="text-sm font-bold text-[#f7f4ee]">{b.userName}</p>
+                                            <p className="text-xs text-[#c2bbb0]">
+                                                Paid {formatINR(b.totalPaid)} total
+                                            </p>
+                                        </div>
+                                    </div>
+                                    <span
+                                        className={`font-mono text-sm font-bold tabular-nums ${
+                                            b.netBalance > 0
+                                                ? "text-[#98cfa9]"
+                                                : b.netBalance < 0
+                                                  ? "text-[#eba0a0]"
+                                                  : "text-[#c2bbb0]"
+                                        }`}
+                                    >
+                                        {b.netBalance > 0
+                                            ? `Gets back ${formatINR(b.netBalance)}`
+                                            : b.netBalance < 0
+                                              ? `Owes ${formatINR(Math.abs(b.netBalance))}`
+                                              : "Settled up"}
+                                    </span>
+                                </div>
+                            ))}
+                        </div>
+                    </section>
                 </div>
             )}
 
-            {/* Add / Convert Split Modal */}
+            {/* Step-by-step Add / Split Modal */}
             <AnimatedModal
                 open={modalOpen}
                 onClose={() => setModalOpen(false)}
-                title={convertingItem ? `Split: ${convertingItem.title}` : "Add Household Expense"}
-                subtitle="Choose Split Now (equal or custom) or save to Split Later"
+                title={convertingItem ? `Split "${convertingItem.title}"` : "Add Expense"}
+                maxWidth="max-w-md"
             >
                 {household && (
-                    <form onSubmit={handleSubmit} className="space-y-4">
+                    <form onSubmit={handleSubmit} className="space-y-5">
                         {!convertingItem && (
-                            <>
-                                <input
-                                    required
-                                    value={title}
-                                    onChange={(e) => setTitle(e.target.value)}
-                                    placeholder="Expense title (e.g. Electricity Bill, Groceries)"
-                                    className="input-dark"
-                                />
-                                <div className="grid grid-cols-2 gap-3">
+                            <div className="space-y-3">
+                                <div>
+                                    <label className="text-xs mb-1 block">1. What did you pay for?</label>
                                     <input
-                                        type="number"
                                         required
-                                        min={1}
-                                        value={amount}
-                                        onChange={(e) => setAmount(e.target.value)}
-                                        placeholder="Amount (₹)"
-                                        className="input-dark font-mono"
+                                        value={title}
+                                        onChange={(e) => setTitle(e.target.value)}
+                                        placeholder="e.g. WiFi Bill, Groceries"
+                                        className="input-dark"
                                     />
-                                    <select
-                                        value={category}
-                                        onChange={(e) =>
-                                            setCategory(e.target.value as ExpenseRecord["category"])
-                                        }
-                                        className="input-dark text-sm"
-                                    >
-                                        <option value="groceries">Groceries</option>
-                                        <option value="utilities">Utilities</option>
-                                        <option value="rent">Rent</option>
-                                        <option value="essentials">Essentials</option>
-                                        <option value="food">Food</option>
-                                        <option value="other">Other</option>
-                                    </select>
                                 </div>
-                                <div className="grid grid-cols-2 gap-2.5">
-                                    {(["split-now", "split-later"] as const).map((m) => (
+                                <div className="grid grid-cols-2 gap-3">
+                                    <div>
+                                        <label className="text-xs mb-1 block">Total Amount (₹)</label>
+                                        <input
+                                            type="number"
+                                            required
+                                            min={1}
+                                            value={amount}
+                                            onChange={(e) => setAmount(e.target.value)}
+                                            placeholder="0"
+                                            className="input-dark font-mono"
+                                        />
+                                    </div>
+                                    <div>
+                                        <label className="text-xs mb-1 block">Category</label>
+                                        <select
+                                            value={category}
+                                            onChange={(e) =>
+                                                setCategory(e.target.value as ExpenseRecord["category"])
+                                            }
+                                            className="input-dark"
+                                        >
+                                            <option value="groceries">Groceries</option>
+                                            <option value="utilities">Utilities</option>
+                                            <option value="rent">Rent</option>
+                                            <option value="essentials">Essentials</option>
+                                            <option value="food">Food</option>
+                                            <option value="other">Other</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label className="text-xs mb-1.5 block">2. When do you want to split?</label>
+                                    <div className="grid grid-cols-2 gap-2.5">
                                         <button
-                                            key={m}
                                             type="button"
-                                            onClick={() => setActionMode(m)}
-                                            className={`py-2.5 rounded-xl text-xs font-semibold border transition ${
-                                                actionMode === m
-                                                    ? "bg-[#c96f4a]/18 border-[#c96f4a]/60 text-[#f7f5f0]"
-                                                    : "bg-[#161614] border-[#33322c] text-[#c8c2b7]"
+                                            onClick={() => setWhenToSplit("now")}
+                                            className={`py-2.5 rounded-xl text-xs font-bold border transition ${
+                                                whenToSplit === "now"
+                                                    ? "bg-[#c96f4a] text-[#11100e] border-[#c96f4a]"
+                                                    : "border-[rgba(247,245,240,0.14)] text-[#c2bbb0]"
                                             }`}
                                         >
-                                            {m === "split-now" ? "Split Now" : "Split Later"}
+                                            Split Now
                                         </button>
-                                    ))}
+                                        <button
+                                            type="button"
+                                            onClick={() => setWhenToSplit("later")}
+                                            className={`py-2.5 rounded-xl text-xs font-bold border transition ${
+                                                whenToSplit === "later"
+                                                    ? "bg-[#c96f4a] text-[#11100e] border-[#c96f4a]"
+                                                    : "border-[rgba(247,245,240,0.14)] text-[#c2bbb0]"
+                                            }`}
+                                        >
+                                            Split Later
+                                        </button>
+                                    </div>
                                 </div>
-                            </>
+                            </div>
                         )}
 
-                        {actionMode === "split-now" && (
-                            <div className="glass rounded-xl p-4 space-y-3 border border-[#33322c]">
+                        {whenToSplit === "now" && (
+                            <div className="space-y-3 pt-2 border-t border-[rgba(247,245,240,0.08)]">
                                 <div className="flex items-center justify-between">
-                                    <span className="text-xs font-semibold text-[#c9c4bc]">
-                                        Participants
-                                    </span>
-                                    <div className="flex gap-1 p-0.5 rounded-lg bg-[#22221f]">
+                                    <label className="text-xs">
+                                        {convertingItem ? "Who shares this?" : "3. Who shares this?"}
+                                    </label>
+                                    <div className="flex gap-3 text-xs font-semibold">
                                         {(["equal", "custom"] as const).map((m) => (
                                             <button
                                                 key={m}
                                                 type="button"
                                                 onClick={() => setSplitMode(m)}
-                                                className={`px-2.5 py-1 rounded-md text-xs font-semibold ${
+                                                className={`pb-0.5 border-b-2 transition ${
                                                     splitMode === m
-                                                        ? "bg-[#c96f4a] text-[#f7f5f0]"
-                                                        : "text-[#c8c2b7]"
+                                                        ? "text-[#f7f4ee] border-[#c96f4a]"
+                                                        : "text-[#c2bbb0] border-transparent"
                                                 }`}
                                             >
-                                                {labelize(m)}
+                                                {m === "equal" ? "Equal" : "Custom"}
                                             </button>
                                         ))}
                                     </div>
                                 </div>
-                                {household.members.map((m) => {
-                                    const mid = getUserId(m);
-                                    const checked = selectedIds.includes(mid);
-                                    return (
-                                        <div key={mid} className="flex items-center justify-between gap-2">
-                                            <label className="flex items-center gap-2 text-sm text-[#e5e1d8] cursor-pointer">
-                                                <input
-                                                    type="checkbox"
-                                                    checked={checked}
-                                                    onChange={(e) =>
-                                                        setSelectedIds((prev) =>
-                                                            e.target.checked
-                                                                ? [...prev, mid]
-                                                                : prev.filter((x) => x !== mid)
-                                                        )
-                                                    }
-                                                    className="accent-[#c96f4a]"
-                                                />
-                                                {m.name}
-                                            </label>
-                                            {splitMode === "custom" && checked ? (
-                                                <input
-                                                    type="number"
-                                                    min={0}
-                                                    value={customAmounts[mid] || ""}
-                                                    onChange={(e) =>
-                                                        setCustomAmounts((prev) => ({
-                                                            ...prev,
-                                                            [mid]: e.target.value
-                                                        }))
-                                                    }
-                                                    className="input-dark w-24 py-1 text-right font-mono text-xs"
-                                                />
-                                            ) : checked && Number(amount) > 0 ? (
-                                                <span className="font-mono text-xs text-[#c96f4a]">
-                                                    {formatINR(
-                                                        Number(amount) / Math.max(1, selectedIds.length)
-                                                    )}
-                                                </span>
-                                            ) : null}
-                                        </div>
-                                    );
-                                })}
-                                {splitMode === "custom" && Number(amount) > 0 && (
+
+                                <div className="divide-y divide-[rgba(247,245,240,0.07)]">
+                                    {household.members.map((m) => {
+                                        const mid = getUserId(m);
+                                        const checked = selectedIds.includes(mid);
+                                        const perEqual =
+                                            numericTotal > 0 && selectedIds.length > 0
+                                                ? numericTotal / selectedIds.length
+                                                : 0;
+                                        return (
+                                            <div
+                                                key={mid}
+                                                className="py-2.5 flex items-center justify-between gap-3"
+                                            >
+                                                <label className="flex items-center gap-2.5 text-sm font-semibold text-[#f7f4ee] cursor-pointer">
+                                                    <input
+                                                        type="checkbox"
+                                                        checked={checked}
+                                                        onChange={(e) =>
+                                                            setSelectedIds((prev) =>
+                                                                e.target.checked
+                                                                    ? [...prev, mid]
+                                                                    : prev.filter((x) => x !== mid)
+                                                            )
+                                                        }
+                                                        className="w-4 h-4 accent-[#c96f4a]"
+                                                    />
+                                                    {m.name}
+                                                </label>
+                                                {checked && splitMode === "custom" ? (
+                                                    <input
+                                                        type="number"
+                                                        min={0}
+                                                        value={customAmounts[mid] || ""}
+                                                        onChange={(e) =>
+                                                            setCustomAmounts((prev) => ({
+                                                                ...prev,
+                                                                [mid]: e.target.value
+                                                            }))
+                                                        }
+                                                        placeholder="₹0"
+                                                        className="input-dark w-24 py-1.5 text-right font-mono text-xs"
+                                                    />
+                                                ) : checked && numericTotal > 0 ? (
+                                                    <span className="font-mono text-xs font-semibold text-[#c2bbb0]">
+                                                        {formatINR(perEqual)}
+                                                    </span>
+                                                ) : null}
+                                            </div>
+                                        );
+                                    })}
+                                </div>
+
+                                {splitMode === "custom" && numericTotal > 0 && (
                                     <p
-                                        className={`text-xs font-mono text-right pt-2 border-t border-[#262622] ${
-                                            Math.abs(customSum - Number(amount)) <= 0.5
-                                                ? "text-[#8ac29d]"
-                                                : "text-[#e09370]"
+                                        className={`text-xs font-semibold text-right ${
+                                            Math.abs(leftToAssign) <= 0.5
+                                                ? "text-[#98cfa9]"
+                                                : "text-[#e7a080]"
                                         }`}
                                     >
-                                        Allocated {formatINR(customSum)} / {formatINR(Number(amount))}
+                                        {Math.abs(leftToAssign) <= 0.5
+                                            ? "Amounts match total"
+                                            : leftToAssign > 0
+                                              ? `${formatINR(leftToAssign)} left to assign`
+                                              : `${formatINR(Math.abs(leftToAssign))} over total`}
                                     </p>
                                 )}
+
                                 <div>
-                                    <label className="text-xs text-[#c8c2b7] mb-1 block">
-                                        Payment Due Date (Optional)
-                                    </label>
+                                    <label className="text-xs mb-1 block">Payment due date (optional)</label>
                                     <input
                                         type="date"
                                         value={dueDate}
@@ -637,12 +642,16 @@ export default function ExpensesPage() {
                             <button
                                 type="button"
                                 onClick={() => setModalOpen(false)}
-                                className="btn-secondary px-5 py-2.5 rounded-xl text-sm"
+                                className="btn-secondary px-4 py-2 text-sm"
                             >
                                 Cancel
                             </button>
-                            <button type="submit" className="btn-primary px-6 py-2.5 rounded-xl text-sm">
-                                {convertingItem ? "Confirm Split" : actionMode === "split-now" ? "Add & Split" : "Save for Later"}
+                            <button type="submit" className="btn-primary px-5 py-2 text-sm">
+                                {convertingItem
+                                    ? "Split Now"
+                                    : whenToSplit === "now"
+                                      ? "Save & Split"
+                                      : "Save for Later"}
                             </button>
                         </div>
                     </form>
