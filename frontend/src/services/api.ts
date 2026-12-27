@@ -1,11 +1,11 @@
 import axios, { AxiosError } from "axios";
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:5000/api/v1";
+const API_BASE_URL = (import.meta.env.VITE_API_URL || "http://localhost:5000/api/v1").replace(/\/+$/, "");
 
 export const api = axios.create({
     baseURL: API_BASE_URL,
     headers: { "Content-Type": "application/json" },
-    timeout: 12000
+    timeout: 60000
 });
 
 api.interceptors.request.use((config) => {
@@ -28,7 +28,10 @@ export const getErrorMessage = (error: unknown, fallback = "Something went wrong
         }
         if (data?.message) return data.message;
         if (error.code === "ERR_NETWORK") {
-            return "Cannot reach backend server (http://localhost:5000). Start the backend & MongoDB to sync live data.";
+            return `Cannot reach backend server (${API_BASE_URL}). Check that the backend is running and CORS allows this site.`;
+        }
+        if (error.code === "ECONNABORTED") {
+            return "Backend took too long to respond (Render may be waking up). Please try again in a few seconds.";
         }
     }
     if (error instanceof Error) return error.message;
