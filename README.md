@@ -1,4 +1,4 @@
-# RoomSync — Room Finding, Roommate Matching & Shared Living Platform
+# RoomSync  Room Finding, Roommate Matching & Shared Living Platform
 
 RoomSync is a full-stack **MERN + TypeScript** platform that brings room discovery, compatibility-based roommate matching, shared household shopping lists, Splitwise-style expense splitting application.
 
