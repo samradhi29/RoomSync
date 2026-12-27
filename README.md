@@ -1,135 +1,70 @@
 # RoomSync
 
-RoomSync is a full-stack **MERN + TypeScript** platform that solves the hassle of finding a room, picking compatible roommates, and managing everyday flat expenses in one place.
+RoomSync is a full-stack MERN application built with TypeScript. It helps people find rooms, connect with compatible roommates, manage a shared shopping list, and split household expenses in one place.
 
-## Problem & Core Features
+## Problem
 
-Moving to a new city usually means juggling listing sites, unverified roommate groups, duplicate grocery runs, and messy bill tracking. RoomSync brings the full workflow together:
+Finding a room and managing shared living usually requires using multiple apps for listings, roommate screening, grocery lists, and expense tracking. RoomSync combines all of these into one simple platform.
 
-- **Find & List Rooms:** Search by city, locality, rent budget, room type, and furnishing, or list a property / shared space with an OpenStreetMap pin.
-- **Book Property or Find Roommate:** On any room page, users can either send a booking request or link their roommate profile to that property.
-- **Roommate Profiles & Requests:** Profiles capture habits and background (profession, education, organization, languages, food, lifestyle, smoking/drinking, sleep schedule, cleanliness, and budget). Senders must complete a profile before sending a request, and both users can inspect each other's full profile before accepting.
-- **Automatic Household Groups:** Accepting a roommate request creates or updates a shared household group.
-- **Shared Shopping List:** Add items one at a time, mark purchased with buyer name to prevent duplicate purchases, and choose **Split Now** or **Split Later**.
-- **Expense Splitting & Settlements:** Equal or custom splits (exact to `₹0.01`), a **Split Later** queue, per-member net balances, and a **Settlements** view that groups unpaid balances into **one combined payment per pair** with creditor-only **Mark Paid** confirmation.
+## Features
 
-## Tech Stack
+- Users can register and log in securely with JWT authentication.
+- Users can search rooms by city, locality, rent, room type, and furnishing.
+- Property owners and existing tenants can list rooms with rent, deposit, amenities, photos, and map coordinates.
+- On a room page, users can either send a booking request or create a roommate profile linked to that property.
+- Roommate profiles include personal details, education, profession, languages, food habits, lifestyle, smoking and drinking habits, sleep schedule, cleanliness, and budget.
+- Users must create a roommate profile before sending a request, and both users can view each other's full profile before accepting.
+- Accepting a roommate request automatically creates or updates a shared household group.
+- Inside a household group, members have a shared shopping list where items can be added and marked as bought to avoid duplicate purchases.
+- Purchased items and manual bills can be added as expenses using Split Now (equal or custom split) or saved under Split Later.
+- The Settlements page combines unpaid amounts between each pair of roommates into one payment. Only the person receiving money can mark it as paid.
 
-- **Frontend:** React 19, TypeScript, Vite, Tailwind CSS v4, React Router v7, Framer Motion, Axios, Lucide Icons
-- **Backend:** Node.js, Express 5, TypeScript, MongoDB, Mongoose 9, Zod v4, JWT, bcryptjs, Helmet, CORS
+## Technologies Used
+
+- Frontend: React, TypeScript, Vite, Tailwind CSS, React Router, Axios, Framer Motion
+- Backend: Node.js, Express, TypeScript, MongoDB, Mongoose, Zod, JWT, bcryptjs, Helmet, CORS
 
 ## Architecture
 
-```text
-RoomSync/
-├── backend/src/
-│   ├── config/database.ts           # MongoDB connection
-│   ├── middlewares/                 # auth (JWT), validate (Zod), errorHandler
-│   ├── models/                      # User, Room, Booking, RoommateProfile,
-│   │                                # RoommateRequest, Household, ShoppingItem, Expense
-│   ├── validators/                  # Zod request validation schemas
-│   ├── services/                    # Business logic (auth, rooms, community, expenses)
-│   ├── controllers/                 # HTTP request/response layer
-│   ├── routes/                      # Express v1 REST routers
-│   └── utils/                       # Helpers & demo seed script
-└── frontend/src/
-    ├── components/ui/               # Reusable modal, map embed, badges, transitions
-    ├── context/                     # AuthContext, ToastContext
-    ├── layouts/MainLayout.tsx       # Top navigation & responsive layout
-    ├── services/                    # Axios client & expense API service
-    └── pages/                       # Rooms, Roommates, Requests, Household,
-                                     # Shopping, Expenses, Settlements, Auth
-```
+The project is split into two folders:
 
-**Backend API Overview (`/api/v1`):**
-- `auth` — `POST /register`, `POST /login`, `GET /me`
-- `rooms` — `GET /`, `GET /mine`, `POST /`, `GET|PATCH|DELETE /:id`, bookings (`GET /bookings/my`, `POST /bookings`, `PATCH /bookings/:id/status`)
-- `profiles` — `GET /`, `GET /me`, `POST /`, `GET /:id`
-- `requests` — `GET /`, `POST /`, `PATCH /:id/respond`
-- `households` — `GET /`, `POST /`, `GET /:id`, `GET|POST /:householdId/shopping`
-- `shopping` — `PATCH /:id/buy`, `PATCH /:id/unbuy`, `DELETE /:id`
-- `expenses` — `GET|POST /households/:householdId/expenses`, `GET /households/:householdId/balances`, `GET /households/:householdId/settlements`, `PATCH /expenses/:expenseId/split`, `DELETE /expenses/:expenseId`, `PATCH /expenses/:expenseId/shares/:userId/receive|unreceive`
+- backend: Follows a layered structure with config, models, validators, middlewares, services, controllers, routes, and utils. All API routes are mounted under /api/v1 for auth, rooms, bookings, profiles, requests, households, shopping, and expenses.
+- frontend: Contains reusable UI components, auth and toast contexts, the main layout, API services, and separate pages for each workflow.
 
-## Setup & Installation
+## Setup and Installation
 
-### 1. Install dependencies
-```bash
-cd backend && npm install
-cd ../frontend && npm install
-```
+1. Clone the repository and open the project folder.
+2. Install backend dependencies by running `cd backend` and `npm install`.
+3. Install frontend dependencies by running `cd frontend` and `npm install`.
+4. Copy `backend/.env.example` to `backend/.env` and set your `PORT`, `MONGO_URI`, `JWT_SECRET`, and `CLIENT_URL`.
+5. Optional: run `npm run seed` inside the `backend` folder to add sample users, rooms, profiles, and household data.
 
-### 2. Configure environment variables
-Copy `backend/.env.example` to `backend/.env` and fill in your values:
-```env
-PORT=5000
-MONGO_URI=mongodb://127.0.0.1:27017/roomsync
-JWT_SECRET=your-strong-random-secret
-CLIENT_URL=http://localhost:5173
-```
+## Running the Application
 
-### 3. (Optional) Seed demo data
-```bash
-cd backend
-npm run seed
-```
-
-### 4. Run the application
-```bash
-# Terminal 1 — Backend (http://localhost:5000)
-cd backend
-npm run dev
-
-# Terminal 2 — Frontend (http://localhost:5173)
-cd frontend
-npm run dev
-```
-
-### Build check
-```bash
-cd backend && npm run build
-cd ../frontend && npm run build
-```
+1. Start the backend server from the `backend` folder with `npm run dev`. It runs on `http://localhost:5000`.
+2. Start the frontend app from the `frontend` folder with `npm run dev`. It runs on `http://localhost:5173`.
+3. To verify production builds, run `npm run build` inside both `backend` and `frontend`.
 
 ## Demo Video
 
-- **Demo Video Link:** _[Add your demo video URL here]_
+Demo video link: [Add link here]
 
 ## AI Development Experience (Code0)
 
-I used the **Code0 VS Code Extension** to build, integrate, and debug key backend and full-stack modules. Below are the specific tasks completed with Code0:
+The Code0 VS Code extension was used during development for the following tasks:
 
-1. **Built the Expense-Splitting Backend Module**
-   - **How Code0 helped:** Generated the `Expense` Mongoose model (`backend/src/models/expense.ts`), Zod schemas (`validators/expenseValidator.ts`), service logic (`services/expenseService.ts`), controller (`controllers/expenseController.ts`), and router (`routes/expenseRouter.ts`), following the existing project architecture and reusing `protect`, `validate`, `AppError`, and `assertMember`.
-   - **Independently verified:** Reviewed auth/membership checks on every route, verified payer-only restrictions on splitting/deleting/receiving payments, and confirmed `tsc` compiled cleanly.
-   - **Outcome:** Complete REST API mounted at `/api/v1` supporting Split Now, Split Later, balance calculations, and settlements.
+1. Building the expense splitting backend: Code0 helped create the Expense model, Zod validators, service functions, controller, and Express routes following the existing project structure. I checked authentication, household membership checks, and payer permissions, then confirmed the backend build succeeded. As a result, all expense, balance, and settlement APIs now persist in MongoDB.
 
-2. **Connected the Frontend Expense & Settlement UI to the Live API**
-   - **How Code0 helped:** Replaced the temporary `localStorage` logic in `frontend/src/services/expenseLocalService.ts` with real Axios API calls and updated `ExpensesPage.tsx`, `SettlementsPage.tsx`, and `HouseholdPage.tsx` to load live MongoDB data.
-   - **Independently verified:** Fixed TypeScript narrowing (`"id" in value`) and checked error handling across async create, split, delete, and settle actions.
-   - **Outcome:** Expenses, balances, and settlements now persist in MongoDB across reloads and users.
+2. Connecting the frontend expense pages to the live API: Code0 replaced the temporary browser storage calls in `frontend/src/services/expenseLocalService.ts` with real Axios requests to the backend. I fixed a TypeScript narrowing error and tested creating, splitting, deleting, and settling expenses. Both the Expenses and Settlements pages now load live data.
 
-3. **Fixed Shopping List ↔ Expense Sync & Duplicate Expense Bug**
-   - **How Code0 helped:** Added a unique partial index on `sourceShoppingItem`, blocked duplicate expenses (`409`), synced `ShoppingItem.splitStatus` to `"split-now"` with rollback inside `convertPendingSplit`, and blocked undoing bought items linked to an expense in `markItemUnbought`.
-   - **Independently verified:** Also added the same linked-expense guard to `deleteShoppingItem` and tightened split rounding tolerance to `₹0.01` across both backend and frontend.
-   - **Outcome:** No duplicate expenses, stale `"split-later"` badges, or orphaned ghost debts.
+3. Fixing shopping list and expense sync bugs: Code0 added duplicate prevention for shopping items linked to expenses using a unique index, synced shopping item status to split-now when a pending expense is split, and prevented undoing a bought item linked to an expense. I also added the same guard when deleting a shopping item and tightened split amount validation to 0.01.
 
-4. **Fixed Double-Booking Race Condition in Room Bookings**
-   - **How Code0 helped:** Updated `backend/src/services/roomservice.ts` to block bookings on occupied rooms, reject re-deciding already answered bookings, atomically claim the booking and room on approval (with rollback if occupied), and auto-reject competing pending bookings.
-   - **Independently verified:** Walked through the approve/reject branches and rollback path and verified the backend build passed with zero errors.
-   - **Outcome:** Only one booking can be approved per room, and room availability stays accurate.
+4. Fixing double booking on rooms: Code0 updated the booking service so occupied rooms cannot be booked, already decided bookings cannot be changed, approving a booking atomically marks the room as occupied, and other pending bookings for that room are rejected. I reviewed the rollback logic and verified the backend compiles without errors.
 
-5. **Simplified UX & Authorization Guards**
-   - **How Code0 helped / refined:** Fixed the Household **Settlements** card to display actual unpaid settlements instead of Split Later count, and restricted **Mark Paid** on `SettlementsPage.tsx` to the creditor (`toUserId === currentUserId`) while combining unpaid shares between each pair into a single payment.
-   - **Independently verified:** Checked both creditor and debtor views and ran `npm run build` for both `backend/` and `frontend/`.
-   - **Outcome:** Cleaner UI that avoids confusing `403` errors and cuts redundant payment actions.
-
-## Testing & Verification
-
-- Both `backend` (`tsc`) and `frontend` (`tsc -b && vite build`) compile with **0 errors**.
-- Core end-to-end flows covered: auth validation, room creation/filtering, atomic booking approval, roommate profile requirement + mutual profile viewing on requests, automatic household creation on request accept, shopping item → Split Now / Split Later sync, and creditor-only combined settlements.
+5. Refining settlements authorization and UI: I updated the Household page to show the real count of pending settlements and restricted the Mark Paid button on the Settlements page to the person receiving payment so other members do not trigger 403 errors. I also combined multiple unpaid shares between the same two roommates into one payment.
 
 ## Known Limitations
 
-- Property images use external URLs instead of file uploads (e.g., Cloudinary / S3).
-- No automated unit/integration test suite (Jest/Vitest/Supertest) is configured yet.
-- The backend still contains unused reminder routes/models (`reminder.ts`) from an earlier iteration after simplifying the frontend UI.
+- Property photos are added using image URLs instead of file uploads.
+- Automated unit and integration tests are not added yet.
+- Unused reminder backend files still remain after removing reminders from the frontend UI to keep the app simple.
