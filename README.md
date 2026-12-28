@@ -1,94 +1,161 @@
-# RoomSync  Room Finding, Roommate Matching & Shared Living Platform
+# RoomSync – Roommate Finding & Household Management Platform
 
-RoomSync is a full-stack **MERN + TypeScript** platform that brings room discovery, compatibility-based roommate matching, shared household shopping lists, Splitwise-style expense splitting application.
+RoomSync is a MERN stack application that helps people find rooms and compatible roommates. Once roommates connect, they can create a shared household, manage shopping lists, track shared expenses, and settle payments transparently.
 
-## Features
+## Live Demo
 
-- **Find a Room & List a Room** - Search rooms by city, locality, budget, furnishing, room type, and listing type (owner or shared flat), with interactive dark-mode map pins (OpenStreetMap).
-- **Property Details & Booking** - Image gallery, amenities, rent/deposit breakdown, map embed, and dual CTAs: **Book Property** or **Find Roommate**.
-- **Detailed Roommate Profiles** - Linked to specific properties with age, gender, profession, education, college/company, optional caste/religion, languages, food habits, lifestyle, smoking/drinking, sleep schedule, cleanliness, budget, and preferred roommate type.
-- **Discovery, Compatibility & Comparison** = Match score badge, habit filters, side-by-side preference comparison modal, and roommate requests.
-- **Automatic Household Groups** — Accepting a roommate request automatically creates/joins a shared household workspace.
-- **Shared Shopping List** — Add items one at a time, mark items bought with purchaser attribution (avoiding duplicate purchases), and immediately choose **Split Now** or **Split Later**.
-- **Expense-Splitting Dashboard (Splitwise UI)** — Split Now (equal/custom with live sum validation), Split Later queue, per-member balances (paid, owes, to receive, net), and transparent **Mark as Received** settlement ledger. *(Currently uses frontend `localStorage` adapter — backend intentionally left for Code0 implementation; see [SPLITWISE_API_CONTRACT.md](SPLITWISE_API_CONTRACT.md).)
-- 
-## Tech Stack
+- **Frontend (Vercel):** [https://room-sync-five.vercel.app/](https://room-sync-five.vercel.app/)
+- **Backend (Render):** [https://roomsync-2-9yot.onrender.com/](https://roomsync-2-9yot.onrender.com/)
 
-- **Frontend:** React 19, TypeScript, Vite, Tailwind CSS v4, Framer Motion, React Router v7, Axios, Lucide Icons
-- **Backend:** Node.js, Express 5, TypeScript, MongoDB, Mongoose 9, Zod v4, JWT, bcryptjs, Helmet, CORS
+## Features and Functionality
 
-## Architecture
+1. **Room Listing and Search:** Users can view available rooms and filter them by location and other preferences. People with an available room and people already renting a room but looking for a roommate can both create listings.
+2. **Profiles and Roommate Matching:** Users can create profiles with their personal details, habits, and preferences, explore listings, and send roommate requests. When a request is accepted, a household is created automatically.
+3. **Household Membership:** A user can belong to only one household at a time. The backend prevents users from creating or joining another household until they leave their current one, and the Household page reflects this restriction.
+4. **Household Shopping List:** Members can add items to a shared shopping list. Duplicate items are automatically removed.
+5. **Expense Splitting:** After buying an item, the buyer can choose to split the expense immediately or later. Expenses can be divided equally or by custom amounts.
+6. **Wallet and Settlements:** Each member can track their share, payments, and pending balances. The settlement page shows who needs to pay or receive money, and members can mark payments as paid.
+
+## Technology Stack
+
+| Technology | Purpose |
+| ---------- | ------- |
+| MongoDB | Database |
+| Mongoose | MongoDB object modeling |
+| Express.js | Backend API framework |
+| React.js | Frontend UI |
+| Node.js | Backend runtime |
+| TypeScript | Type-safe development |
+| Axios | Frontend API requests |
+| JWT | Authentication |
+| Zod | Request validation |
+
+## Application Architecture
+
+RoomSync follows a client-server architecture.
+
+- **Frontend:** React and TypeScript provide the user interface and communicate with the backend through Axios.
+- **Backend:** Express.js and Node.js handle authentication, room listings, roommate requests, household management, shopping items, expenses, and settlements.
+- **Database:** MongoDB stores user profiles, rooms, requests, households, shopping items, expenses, and settlement records.
+
+## Project Structure
 
 ```text
 RoomSync/
 ├── backend/
 │   └── src/
-│       ├── config/database.ts          # MongoDB connection
-│       ├── middlewares/                # JWT protect, Zod validate, global errorHandler
-│       ├── models/                     # User, Room, Booking, RoommateProfile, Request, Household, ShoppingItem, Reminder
-│       ├── validators/                 # Zod request schemas
-│       ├── services/                   # Business logic layer
-│       ├── controllers/                # HTTP layer
-│       ├── routes/                     # REST endpoints (/api/v1/*)
-│       └── utils/                      # Helpers & seed.ts
-├── frontend/
-│   └── src/
-│       ├── components/ui/              # Motion primitives, glass modal, dark map embed, badges
-│       ├── context/                    # AuthContext, ToastContext
-│       ├── layouts/MainLayout.tsx      # Sticky glass navbar + Reminder notification bell
+│       ├── config/
+│       ├── controllers/
+│       ├── middleware/
+│       ├── models/
+│       ├── routes/
 │       ├── services/
-│       │   ├── api.ts                  # Axios client with JWT interceptor
-│       │   └── expenseLocalService.ts  # Frontend-only Splitwise adapter (swap with Code0 API)
-│       └── pages/                      # 13 full dark-theme animated pages
-└── SPLITWISE_API_CONTRACT.md           # Exact API contract for building Splitwise backend with Code0
+│       └── ...
+└── frontend/
+    └── src/
+        ├── components/
+        ├── pages/
+        ├── services/
+        └── ...
 ```
 
 ## Setup & Installation
 
-1. **Install dependencies:**
-   ```bash
-   cd backend && npm install
-   cd ../frontend && npm install
-   ```
+### Prerequisites
 
-2. **Configure backend environment:**
-   Copy `backend/.env.example` to `backend/.env` and fill in your MongoDB URI and JWT secret:
-   ```env
-   PORT=5000
-   MONGO_URI=mongodb://127.0.0.1:27017/roomsync
-   JWT_SECRET=your-strong-secret-key
-   CLIENT_URL=http://localhost:5173
-   ```
+- Node.js and npm
+- MongoDB database (local or MongoDB Atlas)
+- Git
 
-3. **(Optional) Seed demo data:**
-   ```bash
-   cd backend
-   npm run seed
-   ```
-   Demo accounts created:
-   - `aarav@roomsync.dev` / `RoomSync@123`
-   - `meera@roomsync.dev` / `RoomSync@123`
+### 1. Clone the Repository
 
-4. **Run the application:**
-   ```bash
-   # Terminal 1 — Backend (http://localhost:5000)
-   cd backend && npm run dev
+```bash
+git clone <your-repository-url>
+cd RoomSync
+```
 
-   # Terminal 2 — Frontend (http://localhost:5173)
-   cd frontend && npm run dev
-   ```
+### 2. Install Backend Dependencies
 
-## AI Development Experience (Code0)
+```bash
+cd backend
+npm install
+```
 
-Document 3–5 specific development activities completed with the **Code0 VS Code Extension** below before submitting:
+### 3. Configure Backend Environment
 
-1. **Splitwise Expense Model & Validation API** — *(Describe how Code0 assisted, what you verified, and final outcome)*
-2. **Equal / Custom Split Calculation & Balance Aggregation** — *(Describe how Code0 assisted, what you verified, and final outcome)*
-3. **Settlements "Mark as Received" Endpoint & Authorization Check** — *(Describe how Code0 assisted, what you verified, and final outcome)*
-4. **Replacing `expenseLocalService.ts` with Live API Calls & Testing** — *(Describe how Code0 assisted, what you verified, and final outcome)*
+Create a `.env` file inside the `backend` directory and add the environment variables required by your backend configuration.
 
-## Known Limitations
+```env
+PORT=5000
+MONGODB_URI=your_mongodb_connection_string
+JWT_SECRET=your_jwt_secret
+```
 
-- The Splitwise expense-splitting and settlement module currently persists in browser `localStorage` via `frontend/src/services/expenseLocalService.ts` until the backend routes from `SPLITWISE_API_CONTRACT.md` are implemented with Code0.
-- Property photos use external URLs rather than binary cloud uploads (e.g., S3/Cloudinary).
-- Reminders poll on route changes rather than pushing over WebSockets.
+Add any other environment variables required by your project. Do not commit secrets or your `.env` file.
+
+### 4. Start the Backend
+
+```bash
+npm run dev
+```
+
+The backend will start on the configured port, usually `http://localhost:5000`.
+
+### 5. Install Frontend Dependencies
+
+Open a new terminal:
+
+```bash
+cd frontend
+npm install
+```
+
+### 6. Configure Frontend Environment
+
+Create a `.env` file inside the `frontend` directory:
+
+```env
+VITE_API_URL=http://localhost:5000/api/v1
+```
+
+Use the correct backend API base URL for your local setup.
+
+### 7. Start the Frontend
+
+```bash
+npm run dev
+```
+
+Open the local URL shown by Vite in your terminal, usually `http://localhost:5173`.
+
+## Deployment
+
+- **Frontend:** Deployed on Vercel.
+- **Backend:** Deployed on Render.
+- **Database:** MongoDB Atlas or the configured MongoDB deployment.
+
+For production, configure the frontend API URL to point to the deployed Render backend and configure backend CORS settings to allow the deployed Vercel frontend origin.
+
+## AI Development Experience – Code0
+
+Before accepting Code0's changes, I reviewed its complete implementation plan and requested corrections whenever needed. After implementation, I inspected the modified files and checked the affected and existing features to ensure that the changes worked correctly without breaking other functionality.
+
+**Features Implemented:**
+
+1. **Expense Backend:** Used Code0 to implement backend support for adding expenses, custom expense splitting, and split-later functionality. It also handles settlement calculations, tracks the total amount each member owes, and updates payment and purchase statuses.
+
+2. **Shopping and Expense Synchronization:** Connected shopping list purchases with expense records. When a pending split is converted into an immediate split, the shopping item's status is updated accordingly. Rollback handling prevents inconsistent updates, and purchased items linked to expenses cannot be undone.
+
+3. **Room Booking Validation:** Updated the room booking service to prevent bookings for occupied rooms. Already approved or rejected bookings cannot be modified. When a booking is approved, the room is atomically marked as occupied to prevent conflicting bookings.
+
+**Outcomes:**
+
+- Expense creation, splitting, and settlement calculations are handled by the backend.
+- Shopping items and their corresponding expenses remain synchronized.
+- Invalid changes to purchased items are prevented.
+- Room booking conflicts and modifications to already-decided requests are prevented.
+
+## Future Improvements / Limitations
+
+- Add more advanced roommate filters based on habits, preferences, and lifestyle compatibility.
+- Integrate an online payment gateway to allow users to pay and settle shared household expenses directly through RoomSync.
