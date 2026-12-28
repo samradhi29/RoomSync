@@ -12,6 +12,7 @@ import {
     getHouseholdsController,
     getHouseholdByIdController,
     createHouseholdController,
+    leaveHouseholdController,
     getShoppingController,
     addShoppingController,
     buyShoppingController,
@@ -49,6 +50,7 @@ export const householdRouter = Router();
 householdRouter.use(protect);
 householdRouter.get("/", getHouseholdsController);
 householdRouter.post("/", validate(createHouseholdSchema), createHouseholdController);
+householdRouter.delete("/:id/leave", leaveHouseholdController);
 householdRouter.get("/:id", getHouseholdByIdController);
 householdRouter.get("/:householdId/shopping", getShoppingController);
 householdRouter.post(

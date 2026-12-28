@@ -36,6 +36,7 @@ export default function HouseholdPage() {
     const [netBalance, setNetBalance] = useState(0);
     const [pendingSplits, setPendingSplits] = useState(0);
     const [loading, setLoading] = useState(true);
+    const [leaving, setLeaving] = useState(false);
 
     const [createOpen, setCreateOpen] = useState(false);
     const [newName, setNewName] = useState("");
@@ -118,6 +119,31 @@ export default function HouseholdPage() {
             setActiveId(created._id);
         } catch (err) {
             toast(getErrorMessage(err, "Could not create household"), "error");
+        }
+    };
+
+    const handleLeaveHousehold = async () => {
+        const activeHousehold = households.find((household) => household._id === activeId);
+        if (!activeHousehold || !window.confirm(`Leave ${activeHousehold.name}?`)) return;
+
+        setLeaving(true);
+        try {
+            await api.delete(`/households/${activeHousehold._id}/leave`);
+            const remaining = households.filter(
+                (household) => household._id !== activeHousehold._id
+            );
+            setHouseholds(remaining);
+            setActiveId(remaining[0]?._id || "");
+            if (remaining[0]) {
+                localStorage.setItem("roomsync_active_household", remaining[0]._id);
+            } else {
+                localStorage.removeItem("roomsync_active_household");
+            }
+            toast("You left the household", "success");
+        } catch (err) {
+            toast(getErrorMessage(err, "Could not leave household"), "error");
+        } finally {
+            setLeaving(false);
         }
     };
 
@@ -218,12 +244,24 @@ export default function HouseholdPage() {
                             ))}
                         </select>
                     )}
-                    <button
-                        onClick={() => setCreateOpen(true)}
-                        className="btn-secondary px-4 py-2.5 rounded-xl text-sm flex items-center gap-1.5"
-                    >
-                        <Plus className="w-4 h-4" /> New Group
-                    </button>
+                    {households.length === 0 ? (
+                        <button
+                            onClick={() => setCreateOpen(true)}
+                            className="btn-secondary px-4 py-2.5 rounded-xl text-sm flex items-center gap-1.5"
+                        >
+                            <Plus className="w-4 h-4" /> New Group
+                        </button>
+                    ) : (
+                        active && (
+                            <button
+                                onClick={() => void handleLeaveHousehold()}
+                                disabled={leaving}
+                                className="btn-secondary px-4 py-2.5 rounded-xl text-sm"
+                            >
+                                {leaving ? "Leaving..." : "Leave Group"}
+                            </button>
+                        )
+                    )}
                 </div>
             </div>
 
@@ -238,12 +276,14 @@ export default function HouseholdPage() {
                         <Link to="/roommates" className="btn-secondary px-5 py-2.5 rounded-xl text-sm">
                             Find Roommates
                         </Link>
-                        <button
-                            onClick={() => setCreateOpen(true)}
-                            className="btn-primary px-6 py-2.5 rounded-xl text-sm"
-                        >
-                            Create Household
-                        </button>
+                        {households.length === 0 && (
+                            <button
+                                onClick={() => setCreateOpen(true)}
+                                className="btn-primary px-6 py-2.5 rounded-xl text-sm"
+                            >
+                                Create Household
+                            </button>
+                        )}
                     </div>
                 </div>
             ) : (
