@@ -1,18 +1,17 @@
-# RoomSync — Room Finding, Roommate Matching & Shared Living Platform
+# RoomSync  Room Finding, Roommate Matching & Shared Living Platform
 
-RoomSync is a full-stack **MERN + TypeScript** platform that brings room discovery, compatibility-based roommate matching, shared household shopping lists, Splitwise-style expense splitting, and smart reminders into one sleek dark-themed application.
+RoomSync is a full-stack **MERN + TypeScript** platform that brings room discovery, compatibility-based roommate matching, shared household shopping lists, Splitwise-style expense splitting application.
 
 ## Features
 
-- **Find a Room & List a Room** — Search rooms by city, locality, budget, furnishing, room type, and listing type (owner or shared flat), with interactive dark-mode map pins (OpenStreetMap).
-- **Property Details & Booking** — Image gallery, amenities, rent/deposit breakdown, map embed, and dual CTAs: **Book Property** or **Find Roommate**.
-- **Detailed Roommate Profiles** — Linked to specific properties with age, gender, profession, education, college/company, optional caste/religion, languages, food habits, lifestyle, smoking/drinking, sleep schedule, cleanliness, budget, and preferred roommate type.
-- **Discovery, Compatibility & Comparison** — Match score badge, habit filters, side-by-side preference comparison modal, and roommate requests.
+- **Find a Room & List a Room** - Search rooms by city, locality, budget, furnishing, room type, and listing type (owner or shared flat), with interactive dark-mode map pins (OpenStreetMap).
+- **Property Details & Booking** - Image gallery, amenities, rent/deposit breakdown, map embed, and dual CTAs: **Book Property** or **Find Roommate**.
+- **Detailed Roommate Profiles** - Linked to specific properties with age, gender, profession, education, college/company, optional caste/religion, languages, food habits, lifestyle, smoking/drinking, sleep schedule, cleanliness, budget, and preferred roommate type.
+- **Discovery, Compatibility & Comparison** = Match score badge, habit filters, side-by-side preference comparison modal, and roommate requests.
 - **Automatic Household Groups** — Accepting a roommate request automatically creates/joins a shared household workspace.
 - **Shared Shopping List** — Add items one at a time, mark items bought with purchaser attribution (avoiding duplicate purchases), and immediately choose **Split Now** or **Split Later**.
-- **Expense-Splitting Dashboard (Splitwise UI)** — Split Now (equal/custom with live sum validation), Split Later queue, per-member balances (paid, owes, to receive, net), and transparent **Mark as Received** settlement ledger. *(Currently uses frontend `localStorage` adapter — backend intentionally left for Code0 implementation; see [SPLITWISE_API_CONTRACT.md](SPLITWISE_API_CONTRACT.md).)*
-- **Smart Reminder System** — Header notification bell + household reminder manager for shopping items, unpaid expenses, chores, and payment deadlines.
-
+- **Expense-Splitting Dashboard (Splitwise UI)** — Split Now (equal/custom with live sum validation), Split Later queue, per-member balances (paid, owes, to receive, net), and transparent **Mark as Received** settlement ledger. *(Currently uses frontend `localStorage` adapter — backend intentionally left for Code0 implementation; see [SPLITWISE_API_CONTRACT.md](SPLITWISE_API_CONTRACT.md).)
+- 
 ## Tech Stack
 
 - **Frontend:** React 19, TypeScript, Vite, Tailwind CSS v4, Framer Motion, React Router v7, Axios, Lucide Icons

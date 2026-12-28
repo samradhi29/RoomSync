@@ -123,7 +123,7 @@ export interface Reminder {
     createdAt?: string;
 }
 
-// ---- Splitwise Module Types (Frontend-Only Adapter until Code0 Backend is built) ----
+// ---- Household expense and settlement records ----
 export interface ExpenseSplitShare {
     userId: string;
     userName: string;

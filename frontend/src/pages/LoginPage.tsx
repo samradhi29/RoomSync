@@ -33,22 +33,19 @@ export default function LoginPage() {
     };
 
     return (
-        <PageTransition className="max-w-sm mx-auto px-4 py-16">
-            <div className="bg-[#181817] rounded-xl p-6 border border-[#2c2c28]">
-                <h1 className="text-xl font-semibold text-[#f2f0ec]">Sign in</h1>
-                <p className="text-xs text-[#9e9990] mt-1 mb-6">
-                    Access your listings, roommate profile, and household group.
-                </p>
+        <PageTransition className="max-w-md mx-auto px-4 py-20">
+            <div className="glass-strong p-8">
+                <h1 className="text-2xl font-bold text-[#f7f5f0] mb-6">Sign in</h1>
 
                 {error && (
-                    <div className="mb-4 px-3 py-2.5 rounded-lg bg-[#c05a5a]/12 border border-[#c05a5a]/35 text-xs text-[#e08b8b]">
+                    <div className="mb-4 px-3.5 py-2.5 rounded-lg bg-[#c05a5a]/15 border border-[#c05a5a]/45 text-sm font-medium text-[#f0a3a3]">
                         {error}
                     </div>
                 )}
 
-                <form onSubmit={handleSubmit} className="space-y-3.5">
+                <form onSubmit={handleSubmit} className="space-y-4">
                     <div>
-                        <label className="text-xs text-[#9e9990] mb-1 block">Email</label>
+                        <label className="text-sm font-semibold text-[#e4e0d8] mb-1.5 block">Email</label>
                         <input
                             type="email"
                             required
@@ -60,7 +57,7 @@ export default function LoginPage() {
                     </div>
 
                     <div>
-                        <label className="text-xs text-[#9e9990] mb-1 block">Password</label>
+                        <label className="text-sm font-semibold text-[#e4e0d8] mb-1.5 block">Password</label>
                         <input
                             type="password"
                             required
@@ -75,28 +72,17 @@ export default function LoginPage() {
                     <button
                         type="submit"
                         disabled={submitting}
-                        className="btn-primary w-full py-2.5 rounded-lg text-sm flex items-center justify-center gap-2 mt-1 disabled:opacity-60"
+                        className="btn-primary w-full py-3 rounded-xl text-sm flex items-center justify-center gap-2 mt-2 disabled:opacity-60"
                     >
                         {submitting && <Loader2 className="w-4 h-4 animate-spin" />}
                         Sign in
                     </button>
                 </form>
 
-                <button
-                    type="button"
-                    onClick={() => {
-                        setEmail("aarav@roomsync.dev");
-                        setPassword("RoomSync@123");
-                    }}
-                    className="btn-secondary w-full py-2 rounded-lg text-xs mt-3"
-                >
-                    Use demo credentials
-                </button>
-
-                <p className="text-center text-xs text-[#9e9990] mt-5">
-                    Don&apos;t have an account?{" "}
-                    <Link to="/register" className="text-[#c96f4a] hover:text-[#e09370] font-medium">
-                        Sign up
+                <p className="text-center text-sm text-[#c2bcb2] mt-6">
+                    New here?{" "}
+                    <Link to="/register" className="text-[#c96f4a] hover:text-[#db825c] font-semibold">
+                        Create account
                     </Link>
                 </p>
             </div>

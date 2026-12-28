@@ -33,11 +33,8 @@ export default function RegisterPage() {
 
     return (
         <PageTransition className="max-w-sm mx-auto px-4 py-16">
-            <div className="bg-[#181817] rounded-xl p-6 border border-[#2c2c28]">
-                <h1 className="text-xl font-semibold text-[#f2f0ec]">Create account</h1>
-                <p className="text-xs text-[#9e9990] mt-1 mb-6">
-                    Join RoomSync to find rooms and connect with roommates.
-                </p>
+            <div className="glass-strong p-7">
+                <h1 className="text-2xl font-bold text-[#f7f5f0] mb-6">Create account</h1>
 
                 {error && (
                     <div className="mb-4 px-3 py-2.5 rounded-lg bg-[#c05a5a]/12 border border-[#c05a5a]/35 text-xs text-[#e08b8b]">
@@ -47,7 +44,7 @@ export default function RegisterPage() {
 
                 <form onSubmit={handleSubmit} className="space-y-3.5">
                     <div>
-                        <label className="text-xs text-[#9e9990] mb-1 block">Full name</label>
+                        <label className="text-xs text-[#c8c2b7] mb-1 block">Full name</label>
                         <input
                             type="text"
                             required
@@ -60,7 +57,7 @@ export default function RegisterPage() {
                     </div>
 
                     <div>
-                        <label className="text-xs text-[#9e9990] mb-1 block">Email</label>
+                        <label className="text-xs text-[#c8c2b7] mb-1 block">Email</label>
                         <input
                             type="email"
                             required
@@ -72,7 +69,7 @@ export default function RegisterPage() {
                     </div>
 
                     <div>
-                        <label className="text-xs text-[#9e9990] mb-1 block">Password (min 8 chars)</label>
+                        <label className="text-xs text-[#c8c2b7] mb-1 block">Password (min 8 chars)</label>
                         <input
                             type="password"
                             required
@@ -94,7 +91,7 @@ export default function RegisterPage() {
                     </button>
                 </form>
 
-                <p className="text-center text-xs text-[#9e9990] mt-5">
+                <p className="text-center text-xs text-[#c8c2b7] mt-5">
                     Already have an account?{" "}
                     <Link to="/login" className="text-[#c96f4a] hover:text-[#e09370] font-medium">
                         Sign in
