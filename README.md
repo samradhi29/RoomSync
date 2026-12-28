@@ -1,4 +1,4 @@
-# RoomSync – Roommate Finding & Household Management Platform
+# RoomSync - Roommate Finding & Household Management Platform
 
 RoomSync is a MERN stack application that helps people find rooms and compatible roommates. Once roommates connect, they can create a shared household, manage shopping lists, track shared expenses, and settle payments transparently.
 
