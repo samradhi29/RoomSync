@@ -145,8 +145,7 @@ Before accepting Code0's changes, I reviewed its complete implementation plan an
 
 1. **Expense Backend:** Used Code0 to implement backend support for adding expenses, custom expense splitting, and split-later functionality. It also handles settlement calculations, tracks the total amount each member owes, and updates payment and purchase statuses.
 
-2. **Shopping and Expense Synchronization:** Connected shopping list purchases with expense records. When a pending split is converted into an immediate split, the shopping item's status is updated accordingly. Rollback handling prevents inconsistent updates, and purchased items linked to expenses cannot be undone.
-
+2. **Shopping and Expense Synchronization:** Synced shopping list purchases with expenses. When a split is changed from later to immediate, the shopping item status is updated. Also prevented undoing purchased items that are already linked to expenses
 3. **Room Booking Validation:** Updated the room booking service to prevent bookings for occupied rooms. Already approved or rejected bookings cannot be modified. When a booking is approved, the room is atomically marked as occupied to prevent conflicting bookings.
 
 **Outcomes:**
