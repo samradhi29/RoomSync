@@ -30,6 +30,7 @@ export default function HouseholdPage() {
     const [netBalance, setNetBalance] = useState(0);
     const [pendingSplits, setPendingSplits] = useState(0);
     const [loading, setLoading] = useState(true);
+    const [leaving, setLeaving] = useState(false);
 
     const [createOpen, setCreateOpen] = useState(false);
     const [newName, setNewName] = useState("");
@@ -106,6 +107,70 @@ export default function HouseholdPage() {
         }
     };
 
+    const handleLeaveHousehold = async () => {
+        const activeHousehold = households.find((household) => household._id === activeId);
+        if (!activeHousehold || !window.confirm(`Leave ${activeHousehold.name}?`)) return;
+
+        setLeaving(true);
+        try {
+            await api.delete(`/households/${activeHousehold._id}/leave`);
+            const remaining = households.filter(
+                (household) => household._id !== activeHousehold._id
+            );
+            setHouseholds(remaining);
+            setActiveId(remaining[0]?._id || "");
+            if (remaining[0]) {
+                localStorage.setItem("roomsync_active_household", remaining[0]._id);
+            } else {
+                localStorage.removeItem("roomsync_active_household");
+            }
+            toast("You left the household", "success");
+        } catch (err) {
+            toast(getErrorMessage(err, "Could not leave household"), "error");
+        } finally {
+            setLeaving(false);
+        }
+    };
+
+    const handleCreateReminder = async (e: FormEvent) => {
+        e.preventDefault();
+        if (!activeId) return;
+        try {
+            const { data } = await api.post(`/households/${activeId}/reminders`, remForm);
+            setReminders((prev) => [data.data, ...prev]);
+            toast("Reminder scheduled!", "success");
+            setRemOpen(false);
+            setRemForm({
+                title: "",
+                description: "",
+                type: "shopping",
+                priority: "medium",
+                dueDate: new Date(Date.now() + 1000 * 60 * 60 * 24).toISOString().slice(0, 16)
+            });
+        } catch (err) {
+            toast(getErrorMessage(err, "Could not create reminder"), "error");
+        }
+    };
+
+    const toggleReminder = async (id: string) => {
+        try {
+            const { data } = await api.patch(`/reminders/${id}/toggle`);
+            setReminders((prev) => prev.map((r) => (r._id === id ? data.data : r)));
+        } catch (err) {
+            toast(getErrorMessage(err, "Could not update reminder"), "error");
+        }
+    };
+
+    const removeReminder = async (id: string) => {
+        try {
+            await api.delete(`/reminders/${id}`);
+            setReminders((prev) => prev.filter((r) => r._id !== id));
+            toast("Reminder deleted", "info");
+        } catch (err) {
+            toast(getErrorMessage(err, "Could not delete reminder"), "error");
+        }
+    };
+
     if (!isAuthenticated) {
         return (
             <PageTransition className="max-w-md mx-auto px-4 py-20 text-center">
@@ -155,12 +220,24 @@ export default function HouseholdPage() {
                             ))}
                         </select>
                     )}
-                    <button
-                        onClick={() => setCreateOpen(true)}
-                        className="btn-secondary px-4 py-2 text-sm inline-flex items-center gap-1.5"
-                    >
-                        <Plus className="w-4 h-4" /> New Group
-                    </button>
+                    {households.length === 0 ? (
+                        <button
+                            onClick={() => setCreateOpen(true)}
+                            className="btn-secondary px-4 py-2.5 rounded-xl text-sm flex items-center gap-1.5"
+                        >
+                            <Plus className="w-4 h-4" /> New Group
+                        </button>
+                    ) : (
+                        active && (
+                            <button
+                                onClick={() => void handleLeaveHousehold()}
+                                disabled={leaving}
+                                className="btn-secondary px-4 py-2.5 rounded-xl text-sm"
+                            >
+                                {leaving ? "Leaving..." : "Leave Group"}
+                            </button>
+                        )
+                    )}
                 </div>
             </div>
 
@@ -175,12 +252,14 @@ export default function HouseholdPage() {
                         <Link to="/roommates" className="btn-secondary px-5 py-2.5 text-sm">
                             Find Roommates
                         </Link>
-                        <button
-                            onClick={() => setCreateOpen(true)}
-                            className="btn-primary px-6 py-2.5 text-sm"
-                        >
-                            Create Group
-                        </button>
+                        {households.length === 0 && (
+                            <button
+                                onClick={() => setCreateOpen(true)}
+                                className="btn-primary px-6 py-2.5 rounded-xl text-sm"
+                            >
+                                Create Household
+                            </button>
+                        )}
                     </div>
                 </div>
             ) : (

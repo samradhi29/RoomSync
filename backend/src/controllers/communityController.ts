@@ -10,6 +10,7 @@ import {
     getUserHouseholds,
     getHouseholdById,
     createHousehold,
+    leaveHousehold,
     getShoppingItems,
     addShoppingItem,
     markItemBought,
@@ -98,6 +99,11 @@ export const getHouseholdByIdController = async (req: Request, res: Response) =>
 export const createHouseholdController = async (req: Request, res: Response) => {
     const household = await createHousehold(req.userId!, req.body);
     res.status(201).json({ success: true, message: "Household created", data: household });
+};
+
+export const leaveHouseholdController = async (req: Request, res: Response) => {
+    await leaveHousehold(getParamId(req.params.id), req.userId!);
+    res.status(200).json({ success: true, message: "You left the household" });
 };
 
 // Shopping

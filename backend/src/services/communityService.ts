@@ -181,6 +181,19 @@ export const respondToRequest = async (
               })
             : null;
 
+        for (const memberId of [request.sender, request.receiver]) {
+            const memberHouseholds = await Household.find({ members: memberId }).select("_id");
+            if (
+                memberHouseholds.some(
+                    (memberHousehold) =>
+                        !existingHousehold ||
+                        memberHousehold._id.toString() !== existingHousehold._id.toString()
+                )
+            ) {
+                throw new AppError("You must leave your current household before joining another", 409);
+            }
+        }
+
         if (existingHousehold) {
             const memberSet = new Set(existingHousehold.members.map((m) => m.toString()));
             memberSet.add(request.sender.toString());
@@ -239,6 +252,10 @@ export const createHousehold = async (
     userId: string,
     payload: { name: string; roomId?: string | null; description?: string }
 ) => {
+    if (await Household.exists({ members: userId })) {
+        throw new AppError("You must leave your current household before creating another", 409);
+    }
+
     const household = await Household.create({
         name: payload.name,
         room: payload.roomId || undefined,
@@ -247,6 +264,13 @@ export const createHousehold = async (
         description: payload.description ?? ""
     });
     return household.populate("members", "name email profileImage");
+};
+
+export const leaveHousehold = async (householdId: string, userId: string) => {
+    const household = await assertMember(householdId, userId);
+    household.members = household.members.filter((member) => member.toString() !== userId);
+    await household.save();
+    return { left: true };
 };
 
 // ---- Shared Shopping List ----
