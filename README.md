@@ -4,8 +4,9 @@ RoomSync is a MERN stack application that helps people find rooms and compatible
 
 ## Live Demo
 
-- **Live (Vercel and render ):** [https://room-sync-five.vercel.app/](https://room-sync-five.vercel.app/)
--
+- **Live Application:** [RoomSync](https://room-sync-five.vercel.app/)
+- **Backend:** [Render](https://roomsync-2-9yot.onrender.com/)
+- **Demo Video:** [Watch RoomSync Demo](https://drive.google.com/file/d/1xAZ9JoRJWydxu6KunOyzp2MebszEq2Yu/view?usp=sharing)
 
 ## Features and Functionality
 
